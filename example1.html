@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Електромагнітна індукція — Інтерактивна модель (10–11 клас)</title>
+<style>
+  :root {
+    --bg-main: #0f172a;
+    --bg-panel: #1e293b;
+    --bg-card: #283548;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0284c7;
+    --north: #ef4444;
+    --south: #3b82f6;
+    --current: #facc15;
+    --ind-field: #34d399;
+    --border: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Шапка */
+  header {
+    background-color: var(--bg-panel);
+    border-bottom: 2px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: var(--text-main);
+  }
+
+  header .subtitle {
+    font-size: 0.95rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .formula-badge {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 1.15rem;
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    color: #e2e8f0;
+  }
+
+  /* Основна сітка */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1fr 370px;
+    gap: 16px;
+    padding: 16px;
+    flex: 1;
+  }
+
+  @media (max-width: 1100px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Ліва частина: симуляція та графік */
+  .visual-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .canvas-box {
+    background-color: var(--bg-panel);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+
+  .box-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .hint-tag {
+    font-size: 0.85rem;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  canvas {
+    width: 100%;
+    border-radius: 10px;
+    background: #0b1120;
+    display: block;
+  }
+
+  #simCanvas {
+    height: 360px;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  #simCanvas:active {
+    cursor: grabbing;
+  }
+
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .bottom-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  #galvoCanvas {
+    height: 220px;
+  }
+
+  #graphCanvas {
+    height: 220px;
+  }
+
+  /* Права панель керування */
+  .controls-column {
+    background-color: var(--bg-panel);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .control-group {
+    background-color: var(--bg-card);
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .control-group h2 {
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  /* Кнопки дій */
+  .btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 12px 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.1s, background-color 0.2s;
+    color: #fff;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background-color: #10b981;
+  }
+  .btn-primary:hover {
+    background-color: #059669;
+  }
+
+  .btn-pause {
+    background-color: #f59e0b;
+    color: #0f172a;
+  }
+  .btn-pause:hover {
+    background-color: #d97706;
+  }
+
+  .btn-reset {
+    background-color: #64748b;
+  }
+  .btn-reset:hover {
+    background-color: #475569;
+  }
+
+  .btn-dir {
+    background-color: var(--accent-hover);
+    grid-column: span 2;
+  }
+  .btn-dir:hover {
+    background-color: #0369a1;
+  }
+
+  .btn-polarity {
+    background-color: #4f46e5;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .btn-polarity:hover {
+    background-color: #4338ca;
+  }
+
+  /* Повзунки */
+  .slider-item {
+    margin-bottom: 14px;
+  }
+  .slider-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.98rem;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .slider-val {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 10px;
+    border-radius: 5px;
+    background: #0f172a;
+    outline: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: 2px solid #fff;
+  }
+
+  /* Чекбокси */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .toggle-row input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* Пояснення та припущення моделі */
+  .physics-readout {
+    background: #0b1120;
+    border-left: 4px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .physics-readout strong {
+    color: var(--accent);
+  }
+
+  footer.model-disclaimer {
+    background-color: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    padding: 12px 24px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  footer.model-disclaimer strong {
+    color: #cbd5e1;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Електромагнітна індукція</h1>
+    <div class="subtitle">Інтерактивна демонстраційна модель · Фізика, 10–11 класи</div>
+  </div>
+  <div class="formula-badge" title="Закон електромагнітної індукції Фарадея">
+    &Escr;<sub>i</sub> = &minus;N &middot; (&Delta;&Phi; / &Delta;t)
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- Ліва колонка: Анімація та прилади -->
+  <section class="visual-column">
+    <div class="canvas-box">
+      <div class="box-header">
+        <span class="box-title">Експериментальна установка: Постійний магніт і котушка</span>
+        <span class="hint-tag">Можна перетягувати магніт мишею або пальцем</span>
+      </div>
+      <canvas id="simCanvas"></canvas>
+    </div>
+
+    <div class="bottom-row">
+      <div class="canvas-box">
+        <div class="box-header">
+          <span class="box-title">Гальванометр (умовні од.)</span>
+        </div>
+        <canvas id="galvoCanvas"></canvas>
+      </div>
+
+      <div class="canvas-box">
+        <div class="box-header">
+          <span class="box-title">Графік індукційної ЕРС від часу: &Escr;<sub>i</sub>(t)</span>
+          <span class="hint-tag" id="statusBadge">Стан: Магніт нерухомий (&Escr;<sub>i</sub> = 0)</span>
+        </div>
+        <canvas id="graphCanvas"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Права колонка: Керування -->
+  <aside class="controls-column">
+    <div class="control-group">
+      <h2>Керування експериментом</h2>
+      <div class="btn-grid">
+        <button id="btnApproach" class="btn-primary">&#9654; До котушки</button>
+        <button id="btnRecede" class="btn-primary">&#9664; Від котушки</button>
+        <button id="btnStop" class="btn-pause">&#10074;&#10074; Зупинити</button>
+        <button id="btnReset" class="btn-reset">&#8634; Скинути</button>
+        <button id="btnOscillate" class="btn-dir">&#8644; Циклічний рух (туди-сюди)</button>
+      </div>
+      <button id="btnPolarity" class="btn-polarity">&#8646; Змінити полюси магніту (N / S)</button>
+    </div>
+
+    <div class="control-group">
+      <h2>Параметри системи</h2>
+
+      <div class="slider-item">
+        <div class="slider-header">
+          <span>Швидкість руху магніту (v)</span>
+          <span class="slider-val" id="valSpeed">1.0x</span>
+        </div>
+        <input type="range" id="sliderSpeed" min="0.2" max="2.5" step="0.1" value="1.0">
+      </div>
+
+      <div class="slider-item">
+        <div class="slider-header">
+          <span>Кількість витків котушки (N)</span>
+          <span class="slider-val" id="valTurns">5 витків</span>
+        </div>
+        <input type="range" id="sliderTurns" min="2" max="10" step="1" value="5">
+      </div>
+
+      <div class="slider-item">
+        <div class="slider-header">
+          <span>Індукція магнітного поля (B)</span>
+          <span class="slider-val" id="valField">1.0x</span>
+        </div>
+        <input type="range" id="sliderField" min="0.4" max="2.0" step="0.1" value="1.0">
+      </div>
+    </div>
+
+    <div class="control-group">
+      <h2>Візуалізація</h2>
+      <label class="toggle-row">
+        <span>Силові лінії магнітного поля</span>
+        <input type="checkbox" id="chkFieldLines" checked>
+      </label>
+      <label class="toggle-row">
+        <span>Вектор поля котушки (правило Ленца)</span>
+        <input type="checkbox" id="chkLenzField" checked>
+      </label>
+      <label class="toggle-row">
+        <span>Напрям індукційного струму (I<sub>i</sub>)</span>
+        <input type="checkbox" id="chkCurrent" checked>
+      </label>
+    </div>
+
+    <div class="physics-readout" id="lenzExplanation">
+      <strong>Поточний стан:</strong> Магніт перебуває у спокої відносно котушки. Магнітний потік &Phi; не змінюється (&Delta;&Phi;/&Delta;t = 0), тому індукційна ЕРС та струм відсутні.
+    </div>
+  </aside>
+</main>
+
+<footer class="model-disclaimer">
+  <strong>Припущення спрощеної математичної моделі:</strong> У цій навчальній моделі використовуються безрозмірні умовні одиниці для ЕРС, магнітного потоку та часу, а не результати вимірювань реальної лабораторної установки. Аксіальний магнітний потік крізь поперечний переріз котушки апроксимовано гладкою дзвоноподібною функцією відстані &Phi;(x) = B &middot; exp(&minus;x&sup2; / &sigma;&sup2;), що якісно відтворює зростання потоку при наближенні магніту до центра котушки та симетричне спадання при проходженні крізь неї. Внутрішній опір котушки вважається сталим, а самоіндукція котушки не враховується, щоб зосередити увагу на законі Фарадея та правилі Ленца.
+</footer>
+
+<script>
+(function () {
+  // === Отримання елементів DOM ===
+  const simCanvas = document.getElementById('simCanvas');
+  const simCtx = simCanvas.getContext('2d');
+
+  const galvoCanvas = document.getElementById('galvoCanvas');
+  const galvoCtx = galvoCanvas.getContext('2d');
+
+  const graphCanvas = document.getElementById('graphCanvas');
+  const graphCtx = graphCanvas.getContext('2d');
+
+  // Кнопки
+  const btnApproach = document.getElementById('btnApproach');
+  const btnRecede = document.getElementById('btnRecede');
+  const btnStop = document.getElementById('btnStop');
+  const btnReset = document.getElementById('btnReset');
+  const btnOscillate = document.getElementById('btnOscillate');
+  const btnPolarity = document.getElementById('btnPolarity');
+
+  // Повзунки
+  const sliderSpeed = document.getElementById('sliderSpeed');
+  const sliderTurns = document.getElementById('sliderTurns');
+  const sliderField = document.getElementById('sliderField');
+
+  const valSpeed = document.getElementById('valSpeed');
+  const valTurns = document.getElementById('valTurns');
+  const valField = document.getElementById('valField');
+
+  // Перемикачі
+  const chkFieldLines = document.getElementById('chkFieldLines');
+  const chkLenzField = document.getElementById('chkLenzField');
+  const chkCurrent = document.getElementById('chkCurrent');
+
+  // Індикатори тексту
+  const statusBadge = document.getElementById('statusBadge');
+  const lenzExplanation = document.getElementById('lenzExplanation');
+
+  // === Стан фізичної моделі ===
+  // Координата x магніту нормована: 0 = центр котушки, від'ємна = зліва від котушки, додатна = праворуч
+  const state = {
+    magnetX: -260,        // Початкова позиція зліва від котушки (у пікселях відносно центра котушки)
+    minX: -310,
+    maxX: 310,
+    velocity: 0,          // Поточна швидкість (пікс/с)
+    targetMode: 'stop',   // 'stop' | 'approach' | 'recede' | 'oscillate' | 'drag'
+    oscDirection: 1,      // Напрям при циклічному русі
+    speedMultiplier: 1.0,
+    turns: 5,
+    fieldStrength: 1.0,
+    northRight: true,     // true: [S | N] (N спрямований до котушки); false: [N | S] (S спрямований до котушки)
+
+    // Розраховані фізичні величини
+    flux: 0,
+    prevFlux: 0,
+    emf: 0,               // Індукційна ЕРС (умовні одиниці)
+    smoothedEmf: 0,       // Згладжене значення для плавності стрілки гальванометра
+    chargePhase: 0,       // Фаза руху зарядів по витках
+
+    // Історія для графіка ЕРС(t)
+    emfHistory: new Array(240).fill(0),
+    sampleTimer: 0,
+
+    // Перетягування мишею
+    isDragging: false,
+    dragOffsetX: 0
+  };
+
+  // === Налаштування роздільної здатності Canvas (HiDPI) ===
+  function resizeCanvases() {
+    [simCanvas, galvoCanvas, graphCanvas].forEach(canvas => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    });
+  }
+  window.addEventListener('resize', resizeCanvases);
+  resizeCanvases();
+
+  // === Фізичний розрахунок ===
+  // Магнітний потік Ф(x) як функція відстані x між центром магніту та центром котушки
+  function computeFlux(x) {
+    const polaritySign = state.northRight ? 1 : -1;
+    const sigma = 115; // Характерна ширина області поля котушки (пікс)
+    // Потік максимальний, коли центр магніту збігається з центром котушки (x = 0)
+    return polaritySign * state.fieldStrength * Math.exp(-(x * x) / (sigma * sigma));
+  }
+
+  function updatePhysics(dt) {
+    if (dt <= 0 || dt > 0.1) dt = 0.016;
+
+    const baseSpeed = 160 * state.speedMultiplier; // пікс/с
+
+    // Визначення руху залежно від режиму
+    if (!state.isDragging) {
+      if (state.targetMode === 'approach') {
+        // Рух до центра котушки (x -> 0) або наскрізь до правого краю
+        if (state.magnetX < -10) {
+          state.velocity = baseSpeed;
+        } else if (state.magnetX > 10) {
+          state.velocity = -baseSpeed;
+        } else {
+          state.magnetX = 0;
+          state.velocity = 0;
+          state.targetMode = 'stop';
+        }
+      } else if (state.targetMode === 'recede') {
+        // Рух від котушки на початкову позицію зліва
+        if (state.magnetX > state.minX + 30) {
+          state.velocity = -baseSpeed;
+        } else {
+          state.magnetX = state.minX + 30;
+          state.velocity = 0;
+          state.targetMode = 'stop';
+        }
+      } else if (state.targetMode === 'oscillate') {
+        state.velocity = state.oscDirection * baseSpeed;
+        if (state.magnetX >= 220) {
+          state.magnetX = 220;
+          state.oscDirection = -1;
+        } else if (state.magnetX <= -260) {
+          state.magnetX = -260;
+          state.oscDirection = 1;
+        }
+      } else {
+        state.velocity = 0;
+      }
+
+      state.magnetX += state.velocity * dt;
+    }
+
+    // Обмеження меж руху
+    if (state.magnetX < state.minX) {
+      state.magnetX = state.minX;
+      state.velocity = 0;
+    }
+    if (state.magnetX > state.maxX) {
+      state.magnetX = state.maxX;
+      state.velocity = 0;
+    }
+
+    // Закон Фарадея: E_i = -N * (dФ / dt)
+    const currentFlux = computeFlux(state.magnetX);
+    const dFluxDt = (currentFlux - state.prevFlux) / dt;
+
+    // Масштабний коефіцієнт для зручного відображення на шкалі [-10, +10]
+    const scaleFactor = 0.85;
+    let rawEmf = -state.turns * dFluxDt * scaleFactor;
+
+    // Якщо магніт практично нерухомий — суворий нуль (захист від похибки округлення)
+    if (Math.abs(state.magnetX - (state.lastX ?? state.magnetX)) < 0.001) {
+      rawEmf = 0;
+    }
+
+    state.lastX = state.magnetX;
+    state.prevFlux = currentFlux;
+    state.flux = currentFlux;
+    state.emf = rawEmf;
+
+    // Плавна інерція стрілки гальванометра
+    state.smoothedEmf += (state.emf - state.smoothedEmf) * Math.min(1, dt * 14);
+    if (Math.abs(state.emf) === 0 && Math.abs(state.smoothedEmf) < 0.02) {
+      state.smoothedEmf = 0;
+    }
+
+    // Фаза руху зарядів у витках (пропорційна індукційному струму)
+    state.chargePhase += state.emf * dt * 28;
+
+    // Оновлення графіка ЕРС(t) з фіксованою частотою дискретизації
+    state.sampleTimer += dt;
+    if (state.sampleTimer >= 0.025) {
+      state.sampleTimer = 0;
+      state.emfHistory.push(state.emf);
+      if (state.emfHistory.length > 260) {
+        state.emfHistory.shift();
+      }
+    }
+
+    updateUIStatus();
+  }
+
+  // === Оновлення текстових пояснень (правило Ленца) ===
+  let lastStatusKey = '';
+  function updateUIStatus() {
+    const absEmf = Math.abs(state.emf);
+    let key = 'rest';
+    if (absEmf > 0.15) {
+      const approaching = (state.magnetX < 0 && state.velocity > 0) || (state.magnetX > 0 && state.velocity < 0);
+      key = `${approaching ? 'in' : 'out'}_${state.northRight ? 'N' : 'S'}_${state.emf > 0 ? 'pos' : 'neg'}`;
+    }
+
+    if (key === lastStatusKey) return;
+    lastStatusKey = key;
+
+    if (key === 'rest') {
+      statusBadge.textContent = 'Стан: Магніт нерухомий (ℰᵢ = 0)';
+      statusBadge.style.color = '#94a3b8';
+      lenzExplanation.innerHTML =
+        '<strong>Магніт у спокої:</strong> Швидкість зміни магнітного потоку дорівнює нулю (&Delta;&Phi;/&Delta;t = 0). ' +
+        'Навіть за наявності сильного магнітного поля індукційна ЕРС не виникає (<strong>&Escr;<sub>i</sub> = 0</strong>).';
+      return;
+    }
+
+    const poleName = state.northRight ? 'північним полюсом (N)' : 'південним полюсом (S)';
+    const movingTowards = (state.magnetX < 0 && state.velocity > 0) || (state.magnetX > 0 && state.velocity < 0);
+    const signText = state.emf > 0 ? 'додатна (+)' : 'від’ємна (−)';
+
+    if (movingTowards) {
+      statusBadge.textContent = `Наближення: ℰᵢ ${signText}`;
+      statusBadge.style.color = '#facc15';
+      lenzExplanation.innerHTML =
+        `<strong>Магніт наближається</strong> ${poleName}: магнітний потік крізь котушку <strong>зростає</strong>. ` +
+        `За правилом Ленца індукційний струм створює власне поле, що <strong>відштовхує</strong> магніт (протидіє зростанню потоку).`;
+    } else {
+      statusBadge.textContent = `Віддалення: ℰᵢ ${signText}`;
+      statusBadge.style.color = '#38bdf8';
+      lenzExplanation.innerHTML =
+        `<strong>Магніт віддаляється</strong> (${poleName}): магнітний потік крізь котушку <strong>зменшується</strong>. ` +
+        `За правилом Ленца індукційний струм створює поле, що <strong>притягує</strong> магніт (перешкоджає зменшенню потоку).`;
+    }
+  }
+
+  // === Візуалізація головної сцени (Магніт + Котушка + Поля) ===
+  function drawSimulation() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = simCanvas.width / dpr;
+    const h = simCanvas.height / dpr;
+
+    simCtx.save();
+    simCtx.scale(dpr, dpr);
+    simCtx.clearRect(0, 0, w, h);
+
+    // Координати центра котушки (зміщена трохи праворуч для зручного підходу зліва)
+    const coilCenterX = w * 0.62;
+    const centerY = h * 0.50;
+
+    // Координата центра магніту на екрані
+    const magnetCenterX = coilCenterX + state.magnetX;
+    const magnetW = 150;
+    const magnetH = 54;
+
+    // 1. Силові лінії постійного магніту (на задньому плані)
+    if (chkFieldLines.checked) {
+      drawMagnetFieldLines(simCtx, magnetCenterX, centerY, magnetW, magnetH);
+    }
+
+    // 2. Задня половина витків котушки
+    const turns = state.turns;
+    const coilWidth = 26 + turns * 14;
+    const coilRadiusY = 78;
+    const coilLeft = coilCenterX - coilWidth / 2;
+    const turnSpacing = coilWidth / turns;
+
+    drawCoilHalf(simCtx, coilLeft, centerY, turns, turnSpacing, coilRadiusY, 'back');
+
+    // 3. Постійний магніт (проходить всередині котушки)
+    drawMagnet(simCtx, magnetCenterX, centerY, magnetW, magnetH);
+
+    // 4. Передня половина витків котушки + анімація індукційного струму
+    drawCoilHalf(simCtx, coilLeft, centerY, turns, turnSpacing, coilRadiusY, 'front');
+
+    // 5. Власне магнітне поле котушки (правило Ленца)
+    if (chkLenzField.checked && Math.abs(state.emf) > 0.25) {
+      drawLenzFieldIndicator(simCtx, coilCenterX, centerY, coilWidth, coilRadiusY);
+    }
+
+    // 6. Стрілка швидкості магніту
+    if (Math.abs(state.velocity) > 5) {
+      drawVelocityVector(simCtx, magnetCenterX, centerY - magnetH / 2 - 22, state.velocity);
+    }
+
+    // 7. Підписи елементів
+    simCtx.fillStyle = '#94a3b8';
+    simCtx.font = '600 14px Segoe UI, sans-serif';
+    simCtx.textAlign = 'center';
+    simCtx.fillText(`Котушка (N = ${turns})`, coilCenterX, centerY + coilRadiusY + 34);
+
+    simCtx.restore();
+  }
+
+  function drawMagnet(ctx, cx, cy, w, h) {
+    const x = cx - w / 2;
+    const y = cy - h / 2;
+    const halfW = w / 2;
+
+    // Тінь
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 6;
+
+    const leftColor = state.northRight ? '#3b82f6' : '#ef4444';
+    const rightColor = state.northRight ? '#ef4444' : '#3b82f6';
+    const leftLabel = state.northRight ? 'S' : 'N';
+    const rightLabel = state.northRight ? 'N' : 'S';
+
+    // Ліва половина
+    ctx.fillStyle = leftColor;
+    ctx.beginPath();
+    ctx.roundRect(x, y, halfW, h, [8, 0, 0, 8]);
+    ctx.fill();
+
+    // Права половина
+    ctx.fillStyle = rightColor;
+    ctx.beginPath();
+    ctx.roundRect(x + halfW, y, halfW, h, [0, 8, 8, 0]);
+    ctx.fill();
+    ctx.restore();
+
+    // Контур магніту
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 8);
+    ctx.stroke();
+
+    // Розділювальна лінія
+    ctx.beginPath();
+    ctx.moveTo(cx, y);
+    ctx.lineTo(cx, y + h);
+    ctx.stroke();
+
+    // Літери полюсів
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 24px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(leftLabel, x + halfW / 2, cy);
+    ctx.fillText(rightLabel, x + halfW * 1.5, cy);
+  }
+
+  function drawMagnetFieldLines(ctx, cx, cy, w, h) {
+    const alpha = Math.min(0.65, 0.22 + state.fieldStrength * 0.22);
+    ctx.save();
+    ctx.strokeStyle = `rgba(148, 163, 184, ${alpha})`;
+    ctx.lineWidth = 1.6;
+
+    const loops = [48, 92, 145];
+    const dir = state.northRight ? 1 : -1; // Лінії виходять з N і входять у S
+
+    loops.forEach((spreadY, idx) => {
+      const spreadX = w * 0.52 + idx * 36;
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        const startX = cx + dir * (w * 0.48);
+        const endX = cx - dir * (w * 0.48);
+        const startY = cy + side * (8 + idx * 5);
+
+        ctx.moveTo(startX, startY);
+        ctx.bezierCurveTo(
+          cx + dir * spreadX, cy + side * spreadY * 1.35,
+          cx - dir * spreadX, cy + side * spreadY * 1.35,
+          endX, startY
+        );
+        ctx.stroke();
+
+        // Стрілка напряму поля на вершині дуги
+        const peakX = cx;
+        const peakY = cy + side * spreadY * 1.01;
+        drawMiniArrow(ctx, peakX, peakY, dir === 1 ? Math.PI : 0, `rgba(148, 163, 184, ${alpha + 0.2})`);
+      });
+    });
+
+    // Осьова лінія поля
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.9, cy);
+    ctx.lineTo(cx + w * 0.9, cy);
+    ctx.stroke();
+    drawMiniArrow(ctx, cx + dir * (w * 0.72), cy, dir === 1 ? 0 : Math.PI, `rgba(148, 163, 184, ${alpha + 0.25})`);
+
+    ctx.restore();
+  }
+
+  function drawCoilHalf(ctx, startX, cy, turns, spacing, ry, half) {
+    const rx = 14; // Перспективний нахил витка
+
+    for (let i = 0; i < turns; i++) {
+      const x = startX + (i + 0.5) * spacing;
+
+      // Мідний провідник
+      ctx.beginPath();
+      if (half === 'back') {
+        ctx.ellipse(x, cy, rx, ry, 0, -Math.PI / 2, Math.PI / 2, false);
+        ctx.strokeStyle = '#9a3412'; // Темніша мідь на задньому плані
+      } else {
+        ctx.ellipse(x, cy, rx, ry, 0, Math.PI / 2, -Math.PI / 2, false);
+        ctx.strokeStyle = '#f97316'; // Яскрава мідь на передньому плані
+      }
+      ctx.lineWidth = 7;
+      ctx.stroke();
+
+      // Блік на передньому витку
+      if (half === 'front') {
+        ctx.beginPath();
+        ctx.ellipse(x - 1, cy, rx, ry, 0, Math.PI / 2, -Math.PI / 2, false);
+        ctx.strokeStyle = '#fdba74';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Візуалізація індукційного струму на передній частині витка
+        if (chkCurrent.checked && Math.abs(state.emf) > 0.2) {
+          const intensity = Math.min(1, Math.abs(state.emf) / 5);
+          // Положення рухомого заряду вздовж передньої дуги (від pi/2 до 3pi/2)
+          const rawPhase = ((state.chargePhase + i * 0.5) % 1 + 1) % 1;
+          const angle = Math.PI / 2 + rawPhase * Math.PI;
+          const dotX = x + rx * Math.cos(angle);
+          const dotY = cy + ry * Math.sin(angle);
+
+          ctx.save();
+          ctx.fillStyle = `rgba(250, 204, 21, ${0.4 + intensity * 0.6})`;
+          ctx.shadowColor = '#facc15';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Стрілка напряму струму на центральному витку
+          if (i === Math.floor(turns / 2)) {
+            const arrowAngle = state.emf > 0 ? -Math.PI / 2 : Math.PI / 2;
+            drawMiniArrow(ctx, x - rx - 10, cy, arrowAngle, '#facc15', 7);
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    // Дроти від котушки до гальванометра
+    if (half === 'front') {
+      const firstX = startX + 0.5 * spacing;
+      const lastX = startX + (turns - 0.5) * spacing;
+      ctx.strokeStyle = '#ea580c';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(firstX, cy + ry);
+      ctx.lineTo(firstX, cy + ry + 45);
+      ctx.moveTo(lastX, cy + ry);
+      ctx.lineTo(lastX, cy + ry + 45);
+      ctx.stroke();
+    }
+  }
+
+  function drawLenzFieldIndicator(ctx, coilX, cy, coilW, ry) {
+    // Напрям власного поля котушки B_інд протидіє зміні зовнішнього потоку dФ/dt
+    // Оскільки E_i = -N dФ/dt, знак E_i безпосередньо вказує на напрям B_інд
+    const dir = state.emf > 0 ? 1 : -1;
+    const strength = Math.min(1, Math.abs(state.emf) / 6);
+    const arrowLen = 40 + strength * 45;
+
+    const yTop = cy - ry - 26;
+    ctx.save();
+    ctx.strokeStyle = '#34d399';
+    ctx.fillStyle = '#34d399';
+    ctx.lineWidth = 3;
+
+    const x1 = coilX - (dir * arrowLen) / 2;
+    const x2 = coilX + (dir * arrowLen) / 2;
+
+    ctx.beginPath();
+    ctx.moveTo(x1, yTop);
+    ctx.lineTo(x2, yTop);
+    ctx.stroke();
+
+    drawMiniArrow(ctx, x2, yTop, dir === 1 ? 0 : Math.PI, '#34d399', 8);
+
+    ctx.font = 'bold 13px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('B інд (правило Ленца)', coilX, yTop - 12);
+    ctx.restore();
+  }
+
+  function drawVelocityVector(ctx, cx, y, vel) {
+    const dir = vel > 0 ? 1 : -1;
+    const len = 32 + Math.min(45, Math.abs(vel) * 0.12);
+
+    ctx.save();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    const x1 = cx - (dir * len) / 2;
+    const x2 = cx + (dir * len) / 2;
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.lineTo(x2, y);
+    ctx.stroke();
+
+    drawMiniArrow(ctx, x2, y, dir === 1 ? 0 : Math.PI, '#38bdf8', 7);
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 13px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('v', cx, y - 10);
+    ctx.restore();
+  }
+
+  function drawMiniArrow(ctx, x, y, angle, color, size = 5) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(size, 0);
+    ctx.lineTo(-size, -size * 0.7);
+    ctx.lineTo(-size, size * 0.7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // === Візуалізація гальванометра ===
+  function drawGalvanometer() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = galvoCanvas.width / dpr;
+    const h = galvoCanvas.height / dpr;
+
+    galvoCtx.save();
+    galvoCtx.scale(dpr, dpr);
+    galvoCtx.clearRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h * 0.78;
+    const radius = Math.min(w * 0.42, h * 0.65);
+
+    // Дуга шкали
+    galvoCtx.beginPath();
+    galvoCtx.arc(cx, cy, radius, Math.PI * 1.15, Math.PI * 1.85);
+    galvoCtx.strokeStyle = '#475569';
+    galvoCtx.lineWidth = 3;
+    galvoCtx.stroke();
+
+    // Поділки шкали від -10 до +10
+    const maxScale = 10;
+    for (let val = -maxScale; val <= maxScale; val += 2) {
+      const frac = val / maxScale;
+      const angle = -Math.PI / 2 + frac * (Math.PI * 0.35);
+      const innerR = val === 0 ? radius - 16 : radius - 10;
+      const outerR = radius + 4;
+
+      galvoCtx.beginPath();
+      galvoCtx.moveTo(cx + innerR * Math.cos(angle), cy + innerR * Math.sin(angle));
+      galvoCtx.lineTo(cx + outerR * Math.cos(angle), cy + outerR * Math.sin(angle));
+      galvoCtx.strokeStyle = val === 0 ? '#38bdf8' : '#94a3b8';
+      galvoCtx.lineWidth = val === 0 ? 3 : 1.5;
+      galvoCtx.stroke();
+
+      if (val % 5 === 0) {
+        const textR = radius - 26;
+        galvoCtx.fillStyle = '#cbd5e1';
+        galvoCtx.font = 'bold 12px Segoe UI, sans-serif';
+        galvoCtx.textAlign = 'center';
+        galvoCtx.textBaseline = 'middle';
+        galvoCtx.fillText(val > 0 ? `+${val}` : `${val}`, cx + textR * Math.cos(angle), cy + textR * Math.sin(angle));
+      }
+    }
+
+    // Стрілка приладу
+    const clamped = Math.max(-maxScale, Math.min(maxScale, state.smoothedEmf));
+    const needleAngle = -Math.PI / 2 + (clamped / maxScale) * (Math.PI * 0.35);
+
+    galvoCtx.beginPath();
+    galvoCtx.moveTo(cx, cy);
+    galvoCtx.lineTo(cx + (radius - 6) * Math.cos(needleAngle), cy + (radius - 6) * Math.sin(needleAngle));
+    galvoCtx.strokeStyle = '#ef4444';
+    galvoCtx.lineWidth = 3.5;
+    galvoCtx.stroke();
+
+    // Вісь стрілки
+    galvoCtx.beginPath();
+    galvoCtx.arc(cx, cy, 8, 0, Math.PI * 2);
+    galvoCtx.fillStyle = '#e2e8f0';
+    galvoCtx.fill();
+
+    // Цифровий індикатор значення
+    galvoCtx.fillStyle = '#f8fafc';
+    galvoCtx.font = 'bold 15px monospace';
+    galvoCtx.textAlign = 'center';
+    const displayVal = Math.abs(state.emf) < 0.05 ? '0.00' : state.emf.toFixed(2);
+    galvoCtx.fillText(`ℰᵢ = ${displayVal} ум. од.`, cx, h - 14);
+
+    galvoCtx.restore();
+  }
+
+  // === Візуалізація графіка ЕРС(t) ===
+  function drawGraph() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = graphCanvas.width / dpr;
+    const h = graphCanvas.height / dpr;
+
+    graphCtx.save();
+    graphCtx.scale(dpr, dpr);
+    graphCtx.clearRect(0, 0, w, h);
+
+    const padLeft = 44;
+    const padRight = 16;
+    const padTop = 18;
+    const padBottom = 24;
+    const plotW = w - padLeft - padRight;
+    const plotH = h - padTop - padBottom;
+    const midY = padTop + plotH / 2;
+
+    // Сітка та вісь нуля
+    graphCtx.strokeStyle = '#1e293b';
+    graphCtx.lineWidth = 1;
+    [-0.5, 0.5].forEach(frac => {
+      const y = midY + frac * plotH;
+      graphCtx.beginPath();
+      graphCtx.moveTo(padLeft, y);
+      graphCtx.lineTo(w - padRight, y);
+      graphCtx.stroke();
+    });
+
+    // Вісь часу (нульовий рівень ЕРС)
+    graphCtx.strokeStyle = '#475569';
+    graphCtx.lineWidth = 1.5;
+    graphCtx.beginPath();
+    graphCtx.moveTo(padLeft, midY);
+    graphCtx.lineTo(w - padRight, midY);
+    graphCtx.stroke();
+
+    // Вертикальна вісь
+    graphCtx.beginPath();
+    graphCtx.moveTo(padLeft, padTop);
+    graphCtx.lineTo(padLeft, h - padBottom);
+    graphCtx.stroke();
+
+    // Підписи осей
+    graphCtx.fillStyle = '#94a3b8';
+    graphCtx.font = '12px Segoe UI, sans-serif';
+    graphCtx.textAlign = 'right';
+    graphCtx.textBaseline = 'middle';
+    graphCtx.fillText('+ℰ', padLeft - 8, padTop + 8);
+    graphCtx.fillText('0', padLeft - 8, midY);
+    graphCtx.fillText('−ℰ', padLeft - 8, h - padBottom - 8);
+
+    graphCtx.textAlign = 'right';
+    graphCtx.fillText('час t →', w - padRight, h - 10);
+
+    // Крива ЕРС(t)
+    const maxYVal = 10;
+    const history = state.emfHistory;
+    const stepX = plotW / (history.length - 1);
+
+    graphCtx.beginPath();
+    for (let i = 0; i < history.length; i++) {
+      const x = padLeft + i * stepX;
+      const clamped = Math.max(-maxYVal, Math.min(maxYVal, history[i]));
+      const y = midY - (clamped / maxYVal) * (plotH / 2);
+      if (i === 0) graphCtx.moveTo(x, y);
+      else graphCtx.lineTo(x, y);
+    }
+    graphCtx.strokeStyle = '#facc15';
+    graphCtx.lineWidth = 2.8;
+    graphCtx.stroke();
+
+    // Точка поточного значення
+    const lastVal = Math.max(-maxYVal, Math.min(maxYVal, history[history.length - 1]));
+    const lastY = midY - (lastVal / maxYVal) * (plotH / 2);
+    graphCtx.beginPath();
+    graphCtx.arc(padLeft + (history.length - 1) * stepX, lastY, 4.5, 0, Math.PI * 2);
+    graphCtx.fillStyle = '#ef4444';
+    graphCtx.fill();
+
+    graphCtx.restore();
+  }
+
+  // === Головний цикл анімації ===
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+
+    updatePhysics(dt);
+    drawSimulation();
+    drawGalvanometer();
+    drawGraph();
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // === Обробники кнопок і повзунків ===
+  btnApproach.addEventListener('click', () => {
+    state.targetMode = 'approach';
+  });
+
+  btnRecede.addEventListener('click', () => {
+    state.targetMode = 'recede';
+  });
+
+  btnStop.addEventListener('click', () => {
+    state.targetMode = 'stop';
+    state.velocity = 0;
+  });
+
+  btnOscillate.addEventListener('click', () => {
+    state.targetMode = 'oscillate';
+  });
+
+  btnPolarity.addEventListener('click', () => {
+    state.northRight = !state.northRight;
+    // Перераховуємо попередній потік, щоб миттєвий переворот не створював штучного сплеску
+    state.prevFlux = computeFlux(state.magnetX);
+    lastStatusKey = '';
+  });
+
+  btnReset.addEventListener('click', () => {
+    state.targetMode = 'stop';
+    state.magnetX = -260;
+    state.velocity = 0;
+    state.emf = 0;
+    state.smoothedEmf = 0;
+    state.prevFlux = computeFlux(state.magnetX);
+    state.emfHistory.fill(0);
+    lastStatusKey = '';
+  });
+
+  sliderSpeed.addEventListener('input', (e) => {
+    state.speedMultiplier = parseFloat(e.target.value);
+    valSpeed.textContent = `${state.speedMultiplier.toFixed(1)}x`;
+  });
+
+  sliderTurns.addEventListener('input', (e) => {
+    state.turns = parseInt(e.target.value, 10);
+    const word = state.turns < 5 ? 'витки' : 'витків';
+    valTurns.textContent = `${state.turns} ${word}`;
+  });
+
+  sliderField.addEventListener('input', (e) => {
+    state.fieldStrength = parseFloat(e.target.value);
+    valField.textContent = `${state.fieldStrength.toFixed(1)}x`;
+    state.prevFlux = computeFlux(state.magnetX);
+  });
+
+  // === Пряме перетягування магніту мишею / стилусом / пальцем на дошці ===
+  function getPointerX(evt) {
+    const rect = simCanvas.getBoundingClientRect();
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    return clientX - rect.left;
+  }
+
+  function onPointerDown(evt) {
+    const rect = simCanvas.getBoundingClientRect();
+    const coilCenterX = rect.width * 0.62;
+    const magnetCenterX = coilCenterX + state.magnetX;
+    const px = getPointerX(evt);
+
+    // Перевіряємо, чи натиснуто в межах магніту
+    if (Math.abs(px - magnetCenterX) <= 85) {
+      state.isDragging = true;
+      state.targetMode = 'drag';
+      state.dragOffsetX = px - magnetCenterX;
+    }
+  }
+
+  function onPointerMove(evt) {
+    if (!state.isDragging) return;
+    evt.preventDefault();
+    const rect = simCanvas.getBoundingClientRect();
+    const coilCenterX = rect.width * 0.62;
+    const px = getPointerX(evt);
+
+    const newMagnetX = Math.max(state.minX, Math.min(state.maxX, px - coilCenterX - state.dragOffsetX));
+    state.velocity = (newMagnetX - state.magnetX) * 60; // Оцінка миттєвої швидкості для індикаторів
+    state.magnetX = newMagnetX;
+  }
+
+  function onPointerUp() {
+    if (state.isDragging) {
+      state.isDragging = false;
+      state.targetMode = 'stop';
+      state.velocity = 0;
+    }
+  }
+
+  simCanvas.addEventListener('mousedown', onPointerDown);
+  window.addEventListener('mousemove', onPointerMove);
+  window.addEventListener('mouseup', onPointerUp);
+
+  simCanvas.addEventListener('touchstart', onPointerDown, { passive: false });
+  window.addEventListener('touchmove', onPointerMove, { passive: false });
+  window.addEventListener('touchend', onPointerUp);
+})();
+</script>
+</body>
+</html>
