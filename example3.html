@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Передавання нервового імпульсу — Інтерактивна модель (10–11 класи)</title>
+  <style>
+    :root {
+      --bg-app: #090e1a;
+      --bg-panel: #111827;
+      --bg-card: #172033;
+      --bg-card-hover: #1e2a42;
+      --border: #2a3958;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-electric: #38bdf8;
+      --accent-impulse: #fbbf24;
+      --accent-chemical: #34d399;
+      --accent-myelin: #a78bfa;
+      --accent-danger: #f87171;
+      --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.45);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #121c33 0%, var(--bg-app) 58%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px 22px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .top-bar {
+      background: rgba(17, 24, 39, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.3vw, 1.95rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-grade {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-electric);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    /* Mode Switcher */
+    .mode-switch {
+      display: flex;
+      background: #0b1120;
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      gap: 6px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 46px;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+    }
+
+    .mode-btn.synapse-mode.active {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.4);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Stage Card */
+    .stage-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .zoom-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .btn-ctrl {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-ctrl:hover {
+      background: var(--bg-card-hover);
+      border-color: #475569;
+      transform: translateY(-1px);
+    }
+
+    .btn-ctrl.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-electric);
+      color: var(--accent-electric);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border: none;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .zoom-readout {
+      min-width: 58px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--accent-electric);
+      background: #0b1120;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #060a14;
+      border: 1px solid #1e293b;
+    }
+
+    @media (max-width: 768px) {
+      .canvas-frame {
+        height: 410px;
+      }
+    }
+
+    canvas#bioCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .stage-overlay-top {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 12px;
+    }
+
+    .phase-pill {
+      pointer-events: auto;
+      background: rgba(11, 17, 32, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .hint-chip {
+      background: rgba(11, 17, 32, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+
+    /* Playback & Speed Bar */
+    .playback-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .transport-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .speed-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .speed-btn {
+      min-width: 54px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+    }
+
+    /* Legend Strip */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 4px 6px 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Right Inspector Column */
+    .inspector-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .tag-type {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .tag-electric {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-electric);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .tag-chemical {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--accent-chemical);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .structure-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0 0 8px;
+    }
+
+    .structure-desc {
+      margin: 0 0 12px;
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+
+    .mechanism-box {
+      background: var(--bg-card);
+      border-left: 4px solid var(--accent-electric);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 14px;
+      font-size: 0.96rem;
+      color: #e2e8f0;
+    }
+
+    .mechanism-box.chemical {
+      border-left-color: var(--accent-chemical);
+    }
+
+    .mechanism-label {
+      font-weight: 800;
+      display: block;
+      margin-bottom: 4px;
+      color: #ffffff;
+    }
+
+    /* Quick Structure Buttons */
+    .structure-chips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .struct-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 44px;
+    }
+
+    .struct-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: #64748b;
+    }
+
+    .struct-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-electric);
+      color: #bae6fd;
+    }
+
+    /* Comparison Box */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-col {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .compare-col h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .compare-col ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    .compare-col li + li {
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="title-group">
+        <h1>
+          Передавання нервового імпульсу
+          <span class="badge-grade">Біологія • 10–11 класи</span>
+        </h1>
+        <p>Електричне поширення потенціалу дії вздовж нейрона та хімічне передавання через синапс</p>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="Режим візуалізації">
+        <button id="btnModeNeuron" class="mode-btn active" role="tab" aria-selected="true">
+          🧠 Загальний вигляд нейрона
+        </button>
+        <button id="btnModeSynapse" class="mode-btn synapse-mode" role="tab" aria-selected="false">
+          🔬 Збільшена модель синапсу
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left: Interactive Canvas Stage -->
+      <section class="stage-panel" aria-label="Анімована візуалізація">
+        <div class="stage-toolbar">
+          <div class="zoom-controls">
+            <span class="zoom-label">Масштаб:</span>
+            <button id="btnZoomOut" class="btn-ctrl" title="Зменшити масштаб">−</button>
+            <span id="zoomReadout" class="zoom-readout">100%</span>
+            <button id="btnZoomIn" class="btn-ctrl" title="Збільшити масштаб">+</button>
+            <button id="btnZoomReset" class="btn-ctrl" title="Скинути масштаб і позицію">Скинути</button>
+          </div>
+
+          <div class="zoom-controls">
+            <span class="zoom-label">Фокус ділянки:</span>
+            <button class="btn-ctrl focus-btn active" data-focus="all">Увесь нейрон</button>
+            <button class="btn-ctrl focus-btn" data-focus="soma">Дендрити і сома</button>
+            <button class="btn-ctrl focus-btn" data-focus="axon">Аксон і Ранв’є</button>
+            <button class="btn-ctrl focus-btn" data-focus="synapse">Синапс</button>
+          </div>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="bioCanvas"></canvas>
+          <div class="stage-overlay-top">
+            <div id="phaseIndicator" class="phase-pill">Фаза: Сальтаторне проведення вздовж аксона</div>
+            <div id="canvasHint" class="hint-chip">Натисніть на структуру для підказки • Перетягуйте для панорамування</div>
+          </div>
+        </div>
+
+        <!-- Playback & Speed Controls -->
+        <div class="playback-bar">
+          <div class="transport-group">
+            <button id="btnPlayPause" class="btn-ctrl btn-primary">⏸ Пауза</button>
+            <button id="btnRestart" class="btn-ctrl">↺ Повторити</button>
+            <button id="btnStepPhase" class="btn-ctrl">⏭ Наступна фаза</button>
+          </div>
+
+          <div class="speed-group" aria-label="Швидкість анімації">
+            <span class="speed-label">Швидкість:</span>
+            <button class="btn-ctrl speed-btn" data-speed="0.5">0.5×</button>
+            <button class="btn-ctrl speed-btn active" data-speed="1">1×</button>
+            <button class="btn-ctrl speed-btn" data-speed="1.5">1.5×</button>
+            <button class="btn-ctrl speed-btn" data-speed="2">2×</button>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-bar">
+          <span class="legend-item"><span class="dot" style="background:#fbbf24;"></span>Нервовий імпульс (хвиля деполяризації)</span>
+          <span class="legend-item"><span class="dot" style="background:#a78bfa;"></span>Мієлінова оболонка (ізолятор)</span>
+          <span class="legend-item"><span class="dot" style="background:#38bdf8;"></span>Іони Na⁺ / електричний сигнал</span>
+          <span class="legend-item"><span class="dot" style="background:#34d399;"></span>Нейромедіатори (хімічний сигнал)</span>
+        </div>
+      </section>
+
+      <!-- Right: Inspector & Scientific Comparison -->
+      <aside class="inspector-col">
+        <section class="card" aria-live="polite">
+          <div class="card-header">
+            <h2>Інтерактивна підказка</h2>
+            <span id="signalBadge" class="tag-type tag-electric">Електричний етап</span>
+          </div>
+          <h3 id="structTitle" class="structure-title">Перехоплення Ранв’є</h3>
+          <p id="structDesc" class="structure-desc">
+            Невеликі ділянки мембрани аксона, не вкриті мієліном, де сконцентровані потенціалзалежні Na⁺- і K⁺-канали.
+          </p>
+          <div id="structMechanism" class="mechanism-box">
+            <span class="mechanism-label">Як відбувається процес:</span>
+            <span id="structMechText">
+              Імпульс «перестрибує» (сальтаторне проведення) від одного перехоплення до іншого — це значно прискорює передавання сигналу й економить енергію АТФ.
+            </span>
+          </div>
+
+          <div class="structure-chips" id="structureButtons">
+            <button class="struct-btn" data-struct="dendrites">🌿 Дендрити</button>
+            <button class="struct-btn" data-struct="soma">⚪ Тіло клітини (сома)</button>
+            <button class="struct-btn" data-struct="nucleus">🔵 Ядро</button>
+            <button class="struct-btn" data-struct="myelin">🟣 Мієлінова оболонка</button>
+            <button class="struct-btn active" data-struct="ranvier">⚡ Перехоплення Ранв’є</button>
+            <button class="struct-btn" data-struct="axon">➡️ Аксон</button>
+            <button class="struct-btn" data-struct="presynaptic">🫧 Пресинаптичне закінчення</button>
+            <button class="struct-btn" data-struct="cleft">🧬 Синапс і рецептори</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Електричний vs Хімічний етап</h2>
+          </div>
+          <div class="compare-grid">
+            <div class="compare-col">
+              <h3 style="color: var(--accent-electric);">1. Уздовж нейрона (електричний)</h3>
+              <ul>
+                <li>Поширення <strong>потенціалу дії</strong> мембраною аксона.</li>
+                <li>Стрімкий вхід іонів <strong>Na⁺</strong> викликає деполяризацію.</li>
+                <li>У мієлінізованих волокон імпульс стрибає між перехопленнями Ранв’є.</li>
+              </ul>
+            </div>
+            <div class="compare-col">
+              <h3 style="color: var(--accent-chemical);">2. Через синапс (хімічний)</h3>
+              <ul>
+                <li>Деполяризація відкриває <strong>Ca²⁺-канали</strong> в закінченні аксона.</li>
+                <li>Везикули вивільняють <strong>нейромедіатори</strong> у щілину.</li>
+                <li>Зв’язування з рецепторами формує сигнал у наступній клітині.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      // --- Scientific Knowledge Base for Structures ---
+      const STRUCTURES = {
+        dendrites: {
+          title: "Дендрити",
+          type: "electric",
+          badge: "Прийом сигналу",
+          desc: "Короткі розгалужені відростки нейрона, що сприймають сигнали від інших нейронів або рецепторів і проводять їх до тіла клітини.",
+          mechanism: "Сумація збуджувальних і гальмівних постсинаптичних потенціалів на дендритах і сомі визначає, чи виникне потенціал дії на аксонному горбику."
+        },
+        soma: {
+          title: "Тіло клітини (сома)",
+          type: "electric",
+          badge: "Інтеграція сигналу",
+          desc: "Центральна частина нейрона з цитоплазмою, органелами та ядром, де обробляється вхідна інформація.",
+          mechanism: "Тут відбувається біосинтез білків (зокрема рецепторів, ферментів і каналів) та інтеграція сигналів перед запуском нервового імпульсу в аксон."
+        },
+        nucleus: {
+          title: "Ядро нейрона",
+          type: "electric",
+          badge: "Генетичний центр",
+          desc: "Містить ДНК нейрона та керує синтезом РНК і білків, необхідних для життєдіяльності й пластичності клітини.",
+          mechanism: "Зрілі нейрони зазвичай не діляться, але мають високу транскрипційну активність для підтримки іонних насосів (Na⁺/K⁺-АТФази) та нейромедіаторних систем."
+        },
+        myelin: {
+          title: "Мієлінова оболонка",
+          type: "electric",
+          badge: "Електрична ізоляція",
+          desc: "Багатошарова ліпідно-білкова оболонка навколо аксона, утворена гліальними клітинами (шваннівськими в ПНС або олігодендроцитами в ЦНС).",
+          mechanism: "Високий електричний опір і мала ємність мієліну запобігають витоку іонів крізь мембрану і спрямовують струм до найближчого перехоплення Ранв’є."
+        },
+        ranvier: {
+          title: "Перехоплення Ранв’є",
+          type: "electric",
+          badge: "Сальтаторне проведення",
+          desc: "Невеликі ділянки мембрани аксона, не вкриті мієліном, де сконцентровані потенціалзалежні Na⁺- і K⁺-канали.",
+          mechanism: "Імпульс «перестрибує» (сальтаторне проведення) від одного перехоплення до іншого — це значно прискорює передавання сигналу й економить енергію АТФ."
+        },
+        axon: {
+          title: "Аксон (нейрит)",
+          type: "electric",
+          badge: "Електричний етап",
+          desc: "Довгий відросток нейрона, який проводить нервовий імпульс від тіла клітини до синаптичних закінчень.",
+          mechanism: "Поширення потенціалу дії є самовідновлюваним електричним процесом, зумовленим зміною проникності мембрани для іонів Na⁺ та K⁺."
+        },
+        presynaptic: {
+          title: "Пресинаптичне закінчення",
+          type: "chemical",
+          badge: "Хімічний етап",
+          desc: "Термінальне розширення аксона, яке містить синаптичні везикули з нейромедіаторами та мітохондрії.",
+          mechanism: "Прихід потенціалу дії відкриває потенціалзалежні Ca²⁺-канали; іони Ca²⁺ запускають злиття везикул із пресинаптичною мембраною та викид медіатора."
+        },
+        cleft: {
+          title: "Синаптична щілина та рецептори",
+          type: "chemical",
+          badge: "Хімічний етап",
+          desc: "Вузький простір (близько 20–30 нм) між пре- і постсинаптичною мембранами та іонотропні рецептори на постсинаптичній мембрані.",
+          mechanism: "Молекули нейромедіатора дифундують через щілину, зв’язуються з рецепторами й відкривають іонні канали, формуючи збуджувальний потенціал (ЗПСП) у наступній клітині."
+        }
+      };
+
+      const PHASES = [
+        { id: "saltatory", label: "Фаза 1: Сальтаторне проведення потенціалу дії вздовж аксона" },
+        { id: "calcium", label: "Фаза 2: Деполяризація закінчення та вхід іонів Ca²⁺" },
+        { id: "release", label: "Фаза 3: Екзоцитоз везикул і вихід нейромедіаторів у щілину" },
+        { id: "binding", label: "Фаза 4: Зв’язування з рецепторами та генерація сигналу" }
+      ];
+
+      // --- State ---
+      const state = {
+        mode: "neuron", // 'neuron' | 'synapse'
+        playing: true,
+        speed: 1.0,
+        cycleTime: 0, // seconds within a 6.4s cycle
+        cycleDuration: 6.4,
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        focus: "all",
+        selectedStruct: "ranvier",
+        dragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        dragMoved: false,
+        hitTargets: []
+      };
+
+      // Precompute particles for chemical synapse
+      const vesicles = [
+        { baseX: -125, baseY: -52, r: 22, releasedAt: 2.35, targetX: -65, targetY: 56 },
+        { baseX: -25, baseY: -64, r: 22, releasedAt: 2.55, targetX: -10, targetY: 58 },
+        { baseX: 75, baseY: -50, r: 22, releasedAt: 2.75, targetX: 48, targetY: 56 },
+        { baseX: 155, baseY: -36, r: 20, releasedAt: 2.95, targetX: 105, targetY: 58 },
+        { baseX: -75, baseY: -102, r: 21, releasedAt: 6.4, targetX: -35, targetY: 58 },
+        { baseX: 25, baseY: -108, r: 21, releasedAt: 6.4, targetX: 18, targetY: 58 }
+      ];
+
+      const neurotransmitters = Array.from({ length: 18 }, (_, i) => {
+        const col = i % 6;
+        const row = Math.floor(i / 6);
+        const startX = -115 + col * 46 + (row % 2) * 12;
+        const startY = -42 - row * 12;
+        const receptorIndex = i % 5;
+        const targetX = -140 + receptorIndex * 70 + ((i * 19) % 24 - 12);
+        const targetY = 76;
+        return {
+          startX,
+          startY,
+          targetX,
+          targetY,
+          receptorIndex,
+          delay: 2.55 + (i % 5) * 0.14
+        };
+      });
+
+      const calciumIons = Array.from({ length: 8 }, (_, i) => ({
+        x: -155 + i * 44,
+        startY: -150 - (i % 3) * 18,
+        endY: -18 + (i % 2) * 20,
+        delay: 1.65 + (i % 4) * 0.12
+      }));
+
+      // --- DOM Elements ---
+      const canvas = document.getElementById("bioCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const btnModeNeuron = document.getElementById("btnModeNeuron");
+      const btnModeSynapse = document.getElementById("btnModeSynapse");
+      const btnZoomIn = document.getElementById("btnZoomIn");
+      const btnZoomOut = document.getElementById("btnZoomOut");
+      const btnZoomReset = document.getElementById("btnZoomReset");
+      const zoomReadout = document.getElementById("zoomReadout");
+      const focusButtons = document.querySelectorAll(".focus-btn");
+
+      const btnPlayPause = document.getElementById("btnPlayPause");
+      const btnRestart = document.getElementById("btnRestart");
+      const btnStepPhase = document.getElementById("btnStepPhase");
+      const speedButtons = document.querySelectorAll(".speed-btn");
+
+      const phaseIndicator = document.getElementById("phaseIndicator");
+      const signalBadge = document.getElementById("signalBadge");
+      const structTitle = document.getElementById("structTitle");
+      const structDesc = document.getElementById("structDesc");
+      const structMechanism = document.getElementById("structMechanism");
+      const structMechText = document.getElementById("structMechText");
+      const structButtons = document.querySelectorAll(".struct-btn");
+
+      // --- Resize Handling ---
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      // --- Inspector Update ---
+      function selectStructure(key) {
+        if (!STRUCTURES[key]) return;
+        state.selectedStruct = key;
+        const info = STRUCTURES[key];
+
+        structTitle.textContent = info.title;
+        structDesc.textContent = info.desc;
+        structMechText.textContent = info.mechanism;
+
+        const isChem = info.type === "chemical";
+        signalBadge.textContent = info.badge;
+        signalBadge.className = "tag-type " + (isChem ? "tag-chemical" : "tag-electric");
+        structMechanism.className = "mechanism-box " + (isChem ? "chemical" : "");
+
+        structButtons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.struct === key);
+        });
+      }
+
+      structButtons.forEach((btn) => {
+        btn.addEventListener("click", () => selectStructure(btn.dataset.struct));
+      });
+
+      // --- Mode & Focus Controls ---
+      function setMode(newMode) {
+        state.mode = newMode;
+        state.panX = 0;
+        state.panY = 0;
+        state.zoom = 1.0;
+        updateZoomUI();
+
+        const isNeuron = newMode === "neuron";
+        btnModeNeuron.classList.toggle("active", isNeuron);
+        btnModeNeuron.setAttribute("aria-selected", String(isNeuron));
+        btnModeSynapse.classList.toggle("active", !isNeuron);
+        btnModeSynapse.setAttribute("aria-selected", String(!isNeuron));
+
+        if (!isNeuron) {
+          selectStructure("cleft");
+        } else if (state.selectedStruct === "cleft" || state.selectedStruct === "presynaptic") {
+          selectStructure("ranvier");
+        }
+      }
+
+      btnModeNeuron.addEventListener("click", () => setMode("neuron"));
+      btnModeSynapse.addEventListener("click", () => setMode("synapse"));
+
+      function updateZoomUI() {
+        zoomReadout.textContent = Math.round(state.zoom * 100) + "%";
+      }
+
+      function applyFocusPreset(focusKey) {
+        state.focus = focusKey;
+        focusButtons.forEach((b) => b.classList.toggle("active", b.dataset.focus === focusKey));
+
+        if (focusKey === "synapse") {
+          setMode("synapse");
+          return;
+        }
+
+        if (state.mode !== "neuron") {
+          setMode("neuron");
+        }
+
+        state.panX = 0;
+        state.panY = 0;
+
+        if (focusKey === "all") {
+          state.zoom = 1.0;
+        } else if (focusKey === "soma") {
+          state.zoom = 1.65;
+          state.panX = 240;
+          state.panY = 10;
+          selectStructure("soma");
+        } else if (focusKey === "axon") {
+          state.zoom = 1.65;
+          state.panX = -45;
+          state.panY = -10;
+          selectStructure("ranvier");
+        }
+        updateZoomUI();
+      }
+
+      focusButtons.forEach((btn) => {
+        btn.addEventListener("click", () => applyFocusPreset(btn.dataset.focus));
+      });
+
+      btnZoomIn.addEventListener("click", () => {
+        state.zoom = Math.min(2.2, +(state.zoom + 0.2).toFixed(2));
+        updateZoomUI();
+      });
+
+      btnZoomOut.addEventListener("click", () => {
+        state.zoom = Math.max(0.7, +(state.zoom - 0.2).toFixed(2));
+        updateZoomUI();
+      });
+
+      btnZoomReset.addEventListener("click", () => {
+        state.zoom = 1.0;
+        state.panX = 0;
+        state.panY = 0;
+        state.focus = "all";
+        focusButtons.forEach((b) => b.classList.toggle("active", b.dataset.focus === "all"));
+        updateZoomUI();
+      });
+
+      // --- Playback Controls ---
+      btnPlayPause.addEventListener("click", () => {
+        state.playing = !state.playing;
+        btnPlayPause.textContent = state.playing ? "⏸ Пауза" : "▶ Запустити";
+      });
+
+      btnRestart.addEventListener("click", () => {
+        state.cycleTime = 0;
+        if (!state.playing) {
+          state.playing = true;
+          btnPlayPause.textContent = "⏸ Пауза";
+        }
+      });
+
+      btnStepPhase.addEventListener("click", () => {
+        // Jump to next phase timestamp
+        const phaseTimes = [0.4, 1.85, 2.95, 4.4];
+        const nextT = phaseTimes.find((pt) => pt > state.cycleTime + 0.12);
+        state.cycleTime = nextT !== undefined ? nextT : 0.4;
+        updatePhaseLabel();
+      });
+
+      speedButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.speed = parseFloat(btn.dataset.speed);
+          speedButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // --- Canvas Pointer Interaction (Pan + Hit Detection) ---
+      function getLogicalCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        const pt = getLogicalCoords(e);
+        state.dragging = true;
+        state.dragMoved = false;
+        state.dragStartX = pt.x - state.panX;
+        state.dragStartY = pt.y - state.panY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        const pt = getLogicalCoords(e);
+        if (state.dragging) {
+          const nx = pt.x - state.dragStartX;
+          const ny = pt.y - state.dragStartY;
+          if (Math.hypot(nx - state.panX, ny - state.panY) > 4) {
+            state.dragMoved = true;
+          }
+          state.panX = nx;
+          state.panY = ny;
+          return;
+        }
+
+        // Hover cursor check
+        const hovered = findHitTarget(pt.x, pt.y);
+        canvas.style.cursor = hovered ? "pointer" : "grab";
+      });
+
+      canvas.addEventListener("pointerup", (e) => {
+        const pt = getLogicalCoords(e);
+        if (state.dragging && !state.dragMoved) {
+          const hit = findHitTarget(pt.x, pt.y);
+          if (hit) {
+            selectStructure(hit);
+          }
+        }
+        state.dragging = false;
+        canvas.style.cursor = "pointer";
+      });
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.12 : -0.12;
+        state.zoom = Math.max(0.7, Math.min(2.2, +(state.zoom + delta).toFixed(2)));
+        updateZoomUI();
+      }, { passive: false });
+
+      function findHitTarget(screenX, screenY) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const cx = w * 0.5 + state.panX;
+        const cy = h * 0.52 + state.panY;
+        const worldX = (screenX - cx) / state.zoom;
+        const worldY = (screenY - cy) / state.zoom;
+
+        for (let i = state.hitTargets.length - 1; i >= 0; i--) {
+          const t = state.hitTargets[i];
+          if (
+            worldX >= t.x &&
+            worldX <= t.x + t.w &&
+            worldY >= t.y &&
+            worldY <= t.y + t.h
+          ) {
+            return t.id;
+          }
+        }
+        return null;
+      }
+
+      function registerHit(id, x, y, w, h, label, color) {
+        state.hitTargets.push({ id, x, y, w, h });
+        const isSelected = state.selectedStruct === id;
+
+        ctx.save();
+        if (isSelected) {
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(x - 4, y - 4, w + 8, h + 8);
+          ctx.setLineDash([]);
+        }
+
+        // Draw floating callout label
+        const lx = x + w * 0.5;
+        const ly = y - 10;
+        ctx.font = "700 12px " + getComputedStyle(document.body).fontFamily;
+        const textW = ctx.measureText(label).width;
+        const padX = 8;
+        const boxW = textW + padX * 2;
+        const boxH = 22;
+
+        ctx.fillStyle = isSelected ? "rgba(15, 23, 42, 0.96)" : "rgba(11, 17, 32, 0.82)";
+        ctx.strokeStyle = isSelected ? "#38bdf8" : "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = 1.2;
+
+        roundRect(ctx, lx - boxW * 0.5, ly - boxH, boxW, boxH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isSelected ? "#7dd3fc" : (color || "#e2e8f0");
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, lx, ly - boxH * 0.5);
+        ctx.restore();
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function updatePhaseLabel() {
+        const t = state.cycleTime;
+        let idx = 0;
+        if (t < 1.55) idx = 0;
+        else if (t < 2.45) idx = 1;
+        else if (t < 4.15) idx = 2;
+        else idx = 3;
+        phaseIndicator.textContent = PHASES[idx].label;
+      }
+
+      // --- Drawing: Mode 1 (Full Neuron + Terminal) ---
+      function drawNeuronMode(t) {
+        const axonY = 8;
+        const somaX = -325;
+        const axonStartX = -255;
+        const axonEndX = 250;
+
+        // Subtle grid background
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.05)";
+        ctx.lineWidth = 1;
+        for (let gx = -560; gx <= 560; gx += 40) {
+          ctx.beginPath();
+          ctx.moveTo(gx, -260);
+          ctx.lineTo(gx, 260);
+          ctx.stroke();
+        }
+        for (let gy = -240; gy <= 240; gy += 40) {
+          ctx.beginPath();
+          ctx.moveTo(-560, gy);
+          ctx.lineTo(560, gy);
+          ctx.stroke();
+        }
+
+        // Dendrites branching from soma
+        const dendritePaths = [
+          [[-385, -36], [-445, -88], [-495, -76]],
+          [[-385, -36], [-445, -88], [-482, -124]],
+          [[-398, 0], [-468, -4], [-516, -24]],
+          [[-398, 0], [-468, -4], [-512, 18]],
+          [[-382, 42], [-442, 92], [-492, 112]],
+          [[-382, 42], [-442, 92], [-478, 66]]
+        ];
+
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        dendritePaths.forEach((pts) => {
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          ctx.lineTo(pts[1][0], pts[1][1]);
+          ctx.lineTo(pts[2][0], pts[2][1]);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#0ea5e9";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        });
+
+        // Incoming stimulus pulse along dendrites during early phase
+        const dendPulse = Math.max(0, 1 - t / 1.1);
+        if (dendPulse > 0) {
+          dendritePaths.forEach((pts) => {
+            const px = pts[2][0] + (pts[0][0] - pts[2][0]) * (1 - dendPulse);
+            const py = pts[2][1] + (pts[0][1] - pts[2][1]) * (1 - dendPulse);
+            ctx.fillStyle = "#fbbf24";
+            ctx.beginPath();
+            ctx.arc(px, py, 6, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // Soma (Cell body)
+        const somaGrad = ctx.createRadialGradient(somaX - 18, -16, 12, somaX, 0, 78);
+        somaGrad.addColorStop(0, "#1d4ed8");
+        somaGrad.addColorStop(1, "#0f172a");
+        ctx.fillStyle = somaGrad;
+        ctx.strokeStyle = "#60a5fa";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(somaX, 0, 68, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Nucleus
+        const nucGrad = ctx.createRadialGradient(somaX - 6, -6, 4, somaX, 0, 28);
+        nucGrad.addColorStop(0, "#93c5fd");
+        nucGrad.addColorStop(1, "#2563eb");
+        ctx.fillStyle = nucGrad;
+        ctx.strokeStyle = "#dbeafe";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(somaX, 0, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Axon core line
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(axonStartX, axonY);
+        ctx.lineTo(axonEndX, axonY);
+        ctx.stroke();
+
+        // Myelin sheaths along axon (4 segments with 3 Ranvier nodes between them)
+        const myelinSegments = [
+          { x: -230, w: 96 },
+          { x: -104, w: 96 },
+          { x: 22, w: 96 },
+          { x: 148, w: 86 }
+        ];
+
+        myelinSegments.forEach((seg, idx) => {
+          const mGrad = ctx.createLinearGradient(0, axonY - 22, 0, axonY + 22);
+          mGrad.addColorStop(0, "#c4b5fd");
+          mGrad.addColorStop(0.5, "#8b5cf6");
+          mGrad.addColorStop(1, "#5b21b6");
+          ctx.fillStyle = mGrad;
+          ctx.strokeStyle = "#ddd6fe";
+          ctx.lineWidth = 2;
+          roundRect(ctx, seg.x, axonY - 20, seg.w, 40, 14);
+          ctx.fill();
+          ctx.stroke();
+
+          // Subtle Schwann/oligodendrocyte crease
+          ctx.strokeStyle = "rgba(255,255,255,0.25)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(seg.x + seg.w * 0.5, axonY - 18);
+          ctx.lineTo(seg.x + seg.w * 0.5, axonY + 18);
+          ctx.stroke();
+
+          if (idx === 1) {
+            registerHit("myelin", seg.x, axonY - 20, seg.w, 40, "Мієлінова оболонка", "#ddd6fe");
+          }
+        });
+
+        // Ranvier nodes (gaps between myelin segments)
+        const nodesX = [-119, 7, 133];
+        const saltatoryProgress = Math.min(1, Math.max(0, (t - 0.15) / 1.35));
+        const activeNodeIdx = Math.min(2, Math.floor(saltatoryProgress * 3));
+
+        nodesX.forEach((nx, i) => {
+          const isLit = saltatoryProgress > 0 && i <= activeNodeIdx;
+          ctx.fillStyle = isLit ? "#fbbf24" : "#0f172a";
+          ctx.strokeStyle = isLit ? "#fef08a" : "#38bdf8";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(nx, axonY, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          if (isLit) {
+            // Na+ influx arrows
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(nx, axonY - 28);
+            ctx.lineTo(nx, axonY - 12);
+            ctx.stroke();
+          }
+        });
+
+        // Saltatory arc jumps
+        const jumpPoints = [
+          { x1: axonStartX + 10, x2: nodesX[0] },
+          { x1: nodesX[0], x2: nodesX[1] },
+          { x1: nodesX[1], x2: nodesX[2] },
+          { x1: nodesX[2], x2: axonEndX + 25 }
+        ];
+
+        jumpPoints.forEach((jp, idx) => {
+          const segStart = idx / jumpPoints.length;
+          const segEnd = (idx + 1) / jumpPoints.length;
+          if (saltatoryProgress >= segStart) {
+            const localP = Math.min(1, (saltatoryProgress - segStart) / (segEnd - segStart));
+            const midX = (jp.x1 + jp.x2) * 0.5;
+            const peakY = axonY - 56;
+
+            // Arc path
+            ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(jp.x1, axonY - 12);
+            ctx.quadraticCurveTo(midX, peakY, jp.x2, axonY - 12);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Traveling impulse orb along arc
+            const inv = 1 - localP;
+            const orbX = inv * inv * jp.x1 + 2 * inv * localP * midX + localP * localP * jp.x2;
+            const orbY = inv * inv * (axonY - 12) + 2 * inv * localP * peakY + localP * localP * (axonY - 12);
+
+            const glow = ctx.createRadialGradient(orbX, orbY, 2, orbX, orbY, 18);
+            glow.addColorStop(0, "#ffffff");
+            glow.addColorStop(0.35, "#fbbf24");
+            glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(orbX, orbY, 18, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // Axon terminal (presynaptic knob) & postsynaptic dendrite
+        const termX = 290;
+        const termY = axonY;
+        const chemActive = t >= 1.55;
+        const releaseProgress = Math.max(0, Math.min(1, (t - 2.3) / 1.6));
+
+        ctx.fillStyle = chemActive ? "#065f46" : "#134e4a";
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(termX, termY, 38, 28, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Synaptic cleft gap
+        const cleftX = 342;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cleftX, termY - 46);
+        ctx.lineTo(cleftX, termY + 46);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Neurotransmitter dots crossing cleft in overview
+        if (releaseProgress > 0) {
+          for (let k = 0; k < 7; k++) {
+            const prog = Math.min(1, Math.max(0, (releaseProgress * 1.3) - k * 0.06));
+            const nx = termX + 26 + prog * 34;
+            const ny = termY - 12 + (k % 3) * 12 + Math.sin(prog * Math.PI + k) * 4;
+            ctx.fillStyle = "#34d399";
+            ctx.beginPath();
+            ctx.arc(nx, ny, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Postsynaptic target neuron part
+        const postGrad = ctx.createRadialGradient(415, termY, 8, 415, termY, 54);
+        postGrad.addColorStop(0, releaseProgress > 0.65 ? "#059669" : "#1e293b");
+        postGrad.addColorStop(1, "#0f172a");
+        ctx.fillStyle = postGrad;
+        ctx.strokeStyle = releaseProgress > 0.65 ? "#6ee7b7" : "#475569";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(415, termY, 46, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Register clickable hit areas
+        registerHit("dendrites", -520, -130, 130, 245, "Дендрити", "#7dd3fc");
+        registerHit("soma", somaX - 68, -68, 136, 136, "Тіло клітини", "#93c5fd");
+        registerHit("nucleus", somaX - 26, -26, 52, 52, "Ядро", "#e0f2fe");
+        registerHit("ranvier", -14, axonY - 16, 42, 32, "Перехоплення Ранв’є", "#fde047");
+        registerHit("axon", -60, axonY + 26, 160, 24, "Аксон (імпульс)", "#38bdf8");
+        registerHit("presynaptic", termX - 38, termY - 28, 76, 56, "Синапс", "#6ee7b7");
+      }
+
+      // --- Drawing: Mode 2 (Zoomed Chemical Synapse Model) ---
+      function drawSynapseMode(t) {
+        // Background subtle wave
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.06)";
+        ctx.lineWidth = 1;
+        for (let gx = -560; gx <= 560; gx += 45) {
+          ctx.beginPath();
+          ctx.moveTo(gx, -250);
+          ctx.lineTo(gx, 250);
+          ctx.stroke();
+        }
+
+        // Presynaptic terminal bulb (top)
+        const preGrad = ctx.createLinearGradient(0, -210, 0, -25);
+        preGrad.addColorStop(0, "#0f172a");
+        preGrad.addColorStop(1, "#134e4a");
+        ctx.fillStyle = preGrad;
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 3.5;
+        roundRect(ctx, -230, -195, 460, 162, 48);
+        ctx.fill();
+        ctx.stroke();
+
+        // Incoming action potential flash on presynaptic side
+        if (t < 2.2) {
+          const pulseAlpha = Math.max(0, 1 - t / 2.2);
+          ctx.strokeStyle = `rgba(251, 191, 36, ${pulseAlpha})`;
+          ctx.lineWidth = 6;
+          roundRect(ctx, -234, -199, 468, 170, 50);
+          ctx.stroke();
+        }
+
+        // Voltage-gated Ca2+ channels embedded in presynaptic membrane
+        const caChannelX = [-155, -24, 108];
+        const caOpen = t >= 1.55 && t <= 3.6;
+        caChannelX.forEach((cx) => {
+          ctx.fillStyle = caOpen ? "#fbbf24" : "#0284c7";
+          ctx.strokeStyle = "#e0f2fe";
+          ctx.lineWidth = 2;
+          roundRect(ctx, cx - 14, -44, 28, 22, 6);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Ca2+ ions moving into presynaptic terminal
+        calciumIons.forEach((ion) => {
+          if (t >= ion.delay && t <= ion.delay + 1.15) {
+            const p = (t - ion.delay) / 1.15;
+            const iy = ion.startY + (ion.endY - ion.startY) * p;
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(ion.x, iy, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "700 10px " + getComputedStyle(document.body).fontFamily;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("Ca²⁺", ion.x, iy - 13);
+          }
+        });
+
+        // Synaptic vesicles & exocytosis
+        vesicles.forEach((v, idx) => {
+          const isReleased = t >= v.releasedAt && v.releasedAt < 5.0;
+          let vx = v.baseX;
+          let vy = v.baseY;
+          let alpha = 1;
+
+          if (isReleased) {
+            const p = Math.min(1, (t - v.releasedAt) / 0.75);
+            vx = v.baseX + (v.targetX - v.baseX) * p;
+            vy = v.baseY + (v.targetY - v.baseY) * p;
+            alpha = Math.max(0, 1 - p * 0.85);
+          }
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = "rgba(16, 185, 129, 0.25)";
+          ctx.strokeStyle = "#6ee7b7";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(vx, vy, v.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Neurotransmitter dots inside vesicle
+          const offsets = [[-6, -5], [6, -4], [0, 6], [-5, 4]];
+          offsets.forEach(([ox, oy]) => {
+            ctx.fillStyle = "#34d399";
+            ctx.beginPath();
+            ctx.arc(vx + ox, vy + oy, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+
+          if (idx === 1) {
+            ctx.fillStyle = "#a7f3d0";
+            ctx.font = "700 12px " + getComputedStyle(document.body).fontFamily;
+            ctx.textAlign = "center";
+            ctx.fillText("Синаптична везикула", v.baseX, v.baseY - v.r - 8);
+          }
+        });
+
+        // Synaptic cleft label band
+        ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+        ctx.fillRect(-250, -33, 500, 96);
+
+        // Neurotransmitters diffusing across cleft & binding receptors
+        const receptorPositions = [-140, -70, 0, 70, 140];
+        const boundCounts = [0, 0, 0, 0, 0];
+
+        neurotransmitters.forEach((nt) => {
+          if (t >= nt.delay) {
+            const travelDur = 1.05;
+            const p = Math.min(1, (t - nt.delay) / travelDur);
+            const ease = 1 - Math.pow(1 - p, 2);
+            const nx = nt.startX + (nt.targetX - nt.startX) * ease;
+            const ny = nt.startY + (nt.targetY - nt.startY) * ease;
+
+            // Fade out after binding wave completes
+            const fadeOut = t > 4.9 ? Math.max(0, 1 - (t - 4.9) / 0.9) : 1;
+
+            ctx.save();
+            ctx.globalAlpha = fadeOut;
+            ctx.fillStyle = "#34d399";
+            ctx.strokeStyle = "#ecfdf5";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(nx, ny, 5.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            if (p >= 0.96 && t < 5.3) {
+              boundCounts[nt.receptorIndex]++;
+            }
+          }
+        });
+
+        // Postsynaptic membrane (bottom)
+        const postGrad = ctx.createLinearGradient(0, 62, 0, 210);
+        postGrad.addColorStop(0, "#1e293b");
+        postGrad.addColorStop(1, "#0f172a");
+        ctx.fillStyle = postGrad;
+        ctx.strokeStyle = "#60a5fa";
+        ctx.lineWidth = 3.5;
+        roundRect(ctx, -250, 64, 500, 130, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        // Postsynaptic receptors (open when neurotransmitter bound)
+        receptorPositions.forEach((rx, idx) => {
+          const isActivated = boundCounts[idx] > 0;
+          ctx.fillStyle = isActivated ? "#fbbf24" : "#3b82f6";
+          ctx.strokeStyle = "#eff6ff";
+          ctx.lineWidth = 2;
+          roundRect(ctx, rx - 16, 54, 32, 22, 7);
+          ctx.fill();
+          ctx.stroke();
+
+          // Channel pore indicator when activated
+          if (isActivated) {
+            ctx.strokeStyle = "#fef08a";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(rx, 78);
+            ctx.lineTo(rx, 108);
+            ctx.stroke();
+          }
+        });
+
+        // Postsynaptic excitatory potential wave (EPSP)
+        if (t >= 3.4 && t <= 5.8) {
+          const waveP = (t - 3.4) / 2.4;
+          const alpha = Math.sin(Math.min(1, waveP) * Math.PI);
+          ctx.strokeStyle = `rgba(251, 191, 36, ${alpha * 0.85})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-210, 135);
+          ctx.quadraticCurveTo(0, 115 - Math.sin(waveP * Math.PI * 2) * 16, 210, 135);
+          ctx.stroke();
+        }
+
+        // Interactive hit areas for zoomed synapse
+        registerHit("presynaptic", -230, -195, 460, 162, "Пресинаптичне закінчення", "#6ee7b7");
+        registerHit("cleft", -220, -30, 440, 90, "Синаптична щілина та нейромедіатори", "#34d399");
+        registerHit("axon", -180, 50, 360, 32, "Постсинаптичні рецептори", "#fde047");
+      }
+
+      // --- Main Loop ---
+      let lastTimestamp = null;
+
+      function render(timestamp) {
+        if (lastTimestamp === null) lastTimestamp = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+
+        if (state.playing) {
+          state.cycleTime = (state.cycleTime + dt * state.speed) % state.cycleDuration;
+        }
+
+        updatePhaseLabel();
+
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        state.hitTargets = [];
+
+        ctx.save();
+        ctx.translate(w * 0.5 + state.panX, h * 0.52 + state.panY);
+        ctx.scale(state.zoom, state.zoom);
+
+        if (state.mode === "neuron") {
+          drawNeuronMode(state.cycleTime);
+        } else {
+          drawSynapseMode(state.cycleTime);
+        }
+
+        ctx.restore();
+
+        requestAnimationFrame(render);
+      }
+
+      // Initialize default inspector card
+      selectStructure(state.selectedStruct);
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

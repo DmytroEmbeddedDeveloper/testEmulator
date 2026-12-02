@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Реакція горіння метану — інтерактивна хімічна лабораторія</title>
+  <style>
+    /* ==========================================================================
+       1. ДИЗАЙН-СИСТЕМА НАВЧАЛЬНОЇ ХІМІЧНОЇ ЛАБОРАТОРІЇ (ТЕМНА ТЕМА)
+       ========================================================================== */
+    :root {
+      --bg-void: #070b14;
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-elevated: #172033;
+      --bg-input: #0f172a;
+
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      /* Акценти газового полум'я */
+      --flame-blue: #38bdf8;
+      --flame-blue-glow: rgba(56, 189, 248, 0.24);
+      --flame-gold: #f59e0b;
+      --flame-orange: #fb923c;
+      --flame-gold-glow: rgba(245, 158, 11, 0.22);
+
+      /* Семантичні статуси */
+      --status-ok: #10b981;
+      --status-ok-bg: rgba(16, 185, 129, 0.12);
+      --status-warn: #f59e0b;
+      --status-warn-bg: rgba(245, 158, 11, 0.14);
+      --status-danger: #ef4444;
+      --status-danger-bg: rgba(239, 68, 68, 0.14);
+
+      /* Кольори CPK */
+      --cpk-c: #475569;
+      --cpk-h: #e0f2fe;
+      --cpk-o: #ef4444;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.08), transparent 38%),
+        radial-gradient(circle at 85% 5%, rgba(245, 158, 11, 0.06), transparent 36%);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: 48px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* ==========================================================================
+       2. ВЕРХНЯ ПАНЕЛЬ ЛАБОРАТОРІЇ
+       ========================================================================== */
+    .lab-header {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 16px 0 18px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flame-icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(245, 158, 11, 0.25));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px var(--flame-blue-glow);
+    }
+
+    .brand-block h1 {
+      font-size: clamp(1.22rem, 2.2vw, 1.62rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .edu-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--flame-blue);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Рівняння реакції в шапці */
+    .equation-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: clamp(1rem, 1.8vw, 1.24rem);
+      font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .equation-pill sub {
+      font-size: 0.72em;
+    }
+
+    .eq-arrow {
+      color: var(--flame-blue);
+      padding: 0 4px;
+    }
+
+    .eq-enthalpy {
+      font-family: system-ui, sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--flame-gold);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 2px 9px;
+      border-radius: 6px;
+      margin-left: 4px;
+    }
+
+    /* Перемикач режимів сцени */
+    .mode-switcher {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.4);
+    }
+
+    /* ==========================================================================
+       3. ОСНОВНИЙ МАКЕТ ЛАБОРАТОРІЇ
+       ========================================================================== */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.42fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 1080px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+      .lab-header {
+        position: static;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 18px;
+      background: rgba(23, 32, 51, 0.65);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    /* ==========================================================================
+       4. РОБОЧА ОБЛАСТЬ CANVAS ТА КЕРУВАННЯ АНІМАЦІЄЮ
+       ========================================================================== */
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cpk-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.c { background: radial-gradient(circle at 35% 35%, #94a3b8, #334155); border: 1px solid #64748b; }
+    .dot.h { background: radial-gradient(circle at 35% 35%, #ffffff, #bae6fd); border: 1px solid #7dd3fc; }
+    .dot.o { background: radial-gradient(circle at 35% 35%, #fca5a5, #dc2626); border: 1px solid #f87171; }
+
+    .conservation-chip {
+      background: var(--status-ok-bg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.06), transparent 65%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 26px 26px, 26px 26px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-stage {
+        height: 340px;
+      }
+    }
+
+    #labCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-badge-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(11, 17, 32, 0.84);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--flame-blue);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .energy-badge-overlay {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(11, 17, 32, 0.84);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    /* Таймлайн кроків */
+    .timeline-panel {
+      margin-top: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .step-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .step-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 7px 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .step-btn:hover {
+      border-color: var(--flame-blue);
+      color: var(--text-primary);
+    }
+
+    .step-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--flame-blue);
+      color: var(--flame-blue);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+    }
+
+    .scrubber-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .scrubber-line input[type="range"] {
+      flex: 1;
+      accent-color: var(--flame-blue);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .progress-readout {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--flame-blue);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    .stage-caption {
+      margin-top: 12px;
+      padding: 11px 14px;
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--flame-blue);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .stage-caption strong {
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Кнопки керування відтворенням */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: #1e293b;
+      border-color: var(--flame-blue);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.32);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0369a1, #1d4ed8);
+    }
+
+    .speed-group {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .speed-btn {
+      padding: 8px 11px;
+      border: none;
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: var(--flame-gold);
+      color: #0f172a;
+    }
+
+    /* ==========================================================================
+       5. СТЕХІОМЕТРИЧНИЙ КОНСТРУКТОР ТА ЗАКОН ЗБЕРЕЖЕННЯ АТОМІВ
+       ========================================================================== */
+    .reagent-control-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+
+    .reagent-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .reagent-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stepper-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .step-circle-btn:hover {
+      border-color: var(--flame-blue);
+      background: #1e293b;
+    }
+
+    .count-badge {
+      min-width: 34px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--flame-blue);
+    }
+
+    .reagent-slider {
+      width: 100%;
+      accent-color: var(--flame-blue);
+      cursor: pointer;
+    }
+
+    /* Картка-аналізатор режиму горіння */
+    .combustion-status-card {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      border: 1px solid;
+      transition: all 0.25s ease;
+    }
+
+    .combustion-status-card.stoich {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .combustion-status-card.excess {
+      background: var(--status-ok-bg);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .combustion-status-card.incomplete {
+      background: var(--status-warn-bg);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .status-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .status-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ratio-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .status-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .quick-fix-btn {
+      margin-top: 9px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--flame-blue);
+      cursor: pointer;
+    }
+
+    .quick-fix-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    /* Таблиця закону збереження атомів */
+    .atoms-table-wrap {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .atoms-table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .atoms-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .atoms-table th, .atoms-table td {
+      padding: 8px 8px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .atoms-table th:first-child, .atoms-table td:first-child {
+      text-align: left;
+    }
+
+    .atoms-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+
+    .atoms-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .atom-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .match-ok {
+      color: #34d399;
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       6. НИЖНЯ НАВЧАЛЬНА ПАНЕЛЬ (ВКЛАДКИ З ТЕОРІЄЮ, ДІАГРАМОЮ ТА ТЕСТОМ)
+       ========================================================================== */
+    .theory-section {
+      margin-top: 22px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 14px 18px;
+      background: rgba(23, 32, 51, 0.65);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--flame-blue);
+      color: var(--flame-blue);
+    }
+
+    .tab-pane {
+      display: none;
+      padding: 20px;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .theory-grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .theory-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tab-pane h3 {
+      font-size: 1.08rem;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .tab-pane p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .info-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .info-box h4 {
+      font-size: 0.92rem;
+      color: var(--flame-blue);
+      margin-bottom: 6px;
+    }
+
+    .fire-triangle {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .fire-triangle {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tri-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .tri-item strong {
+      display: block;
+      color: var(--flame-gold);
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .tri-item span {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* Електронний баланс */
+    .redox-box {
+      font-family: "Consolas", "Courier New", monospace;
+      background: var(--bg-void);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.94rem;
+      line-height: 1.8;
+      color: #e2e8f0;
+    }
+
+    .ox-tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .ox-tag.red { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+    .ox-tag.ox { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    /* Інтерактивне урівнювання коефіцієнтів */
+    .coeff-sandbox {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--bg-void);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin: 12px 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .coeff-input {
+      width: 48px;
+      height: 40px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      border-radius: 7px;
+      border: 2px solid var(--flame-blue);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .feedback-banner {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .feedback-banner.ok {
+      display: block;
+      background: var(--status-ok-bg);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .feedback-banner.err {
+      display: block;
+      background: var(--status-danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    /* Міні-тест */
+    .quiz-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 700px) {
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--flame-blue);
+      color: var(--text-primary);
+    }
+
+    .quiz-opt input {
+      margin-top: 3px;
+      accent-color: var(--flame-blue);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       ВЕРХНЯ ПАНЕЛЬ НАВЧАЛЬНОЇ ХІМІЧНОЇ ЛАБОРАТОРІЇ
+       ======================================================================== -->
+  <header class="lab-header">
+    <div class="container">
+      <div class="header-row">
+        <div class="brand-block">
+          <div class="brand-title-wrap">
+            <span class="flame-icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2C12 2 7 7.5 7 13C7 16.5 9.2 19.5 12 21C14.8 19.5 17 16.5 17 13C17 10.5 15.6 8.2 14.5 6.8C14.5 6.8 14.2 9.2 12.5 9.8C13.2 7.2 12 2 12 2Z" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.4"/>
+                <path d="M12 12.5C12 12.5 9.8 14.8 9.8 17C9.8 18.6 10.8 19.8 12 20.4C13.2 19.8 14.2 18.6 14.2 17C14.2 14.8 12 12.5 12 12.5Z" fill="#f59e0b"/>
+              </svg>
+            </span>
+            <h1>Реакція горіння метану</h1>
+            <span class="edu-badge">Навчальна інтерактивна модель • Хімія 10–11 клас</span>
+          </div>
+        </div>
+
+        <!-- Хімічне рівняння з тепловим ефектом -->
+        <div class="equation-pill" aria-label="Рівняння реакції горіння метану">
+          <span>CH<sub>4</sub></span>
+          <span>+</span>
+          <span>2O<sub>2</sub></span>
+          <span class="eq-arrow">→</span>
+          <span>CO<sub>2</sub></span>
+          <span>+</span>
+          <span>2H<sub>2</sub>O</span>
+          <span class="eq-enthalpy" title="Екзотермічна реакція: виділяється 890 кДж теплоти на 1 моль метану">ΔH = −890 кДж/моль</span>
+        </div>
+
+        <!-- Перемикач режимів візуалізації -->
+        <div class="mode-switcher" role="tablist" aria-label="Режим візуалізації">
+          <button type="button" class="mode-btn active" data-mode="detailed">
+            🔬 Механізм 1 молекули
+          </button>
+          <button type="button" class="mode-btn" data-mode="mixture">
+            ⚗️ Стехіометричний стенд
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       ОСНОВНА РОБОЧА ОБЛАСТЬ: СЦЕНА CANVAS + СТЕХІОМЕТРИЧНИЙ КОНСТРУКТОР
+       ======================================================================== -->
+  <main class="container">
+    <div class="lab-grid">
+
+      <!-- ЛІВА КОЛОНКА: МОЛЕКУЛЯРНА СИМУЛЯЦІЯ НА HTML5 CANVAS -->
+      <section class="card" aria-label="Молекулярна симуляція">
+        <div class="card-header">
+          <h2 class="card-title" id="canvasCardTitle">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <circle cx="19" cy="5" r="2.5"></circle>
+              <circle cx="5" cy="19" r="2.5"></circle>
+              <circle cx="19" cy="19" r="2.5"></circle>
+              <circle cx="5" cy="5" r="2.5"></circle>
+              <line x1="9.8" y1="9.8" x2="6.8" y2="6.8"></line>
+              <line x1="14.2" y1="9.8" x2="17.2" y2="6.8"></line>
+              <line x1="9.8" y1="14.2" x2="6.8" y2="17.2"></line>
+              <line x1="14.2" y1="14.2" x2="17.2" y2="17.2"></line>
+            </svg>
+            Молекулярна динаміка та енергетика зв'язків
+          </h2>
+
+          <div class="conservation-chip" id="canvasAtomBadge">
+            ✓ Збереження атомів: C = 1, H = 4, O = 4
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="canvas-toolbar">
+            <div class="cpk-legend">
+              <span class="legend-item"><i class="dot c"></i> Карбон (C)</span>
+              <span class="legend-item"><i class="dot h"></i> Гідроген (H)</span>
+              <span class="legend-item"><i class="dot o"></i> Оксиген (O)</span>
+            </div>
+            <span style="font-size:0.78rem; color:var(--text-muted);" id="geometryHint">
+              Геометрія: CH₄ (тетраедр, 109.5°) • CO₂ (лінійна, 180°) • H₂O (кутова, 104.5°)
+            </span>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="labCanvas"></canvas>
+            <div class="stage-badge-overlay" id="stageOverlayBadge">Етап 1/5: Вихідні реагенти</div>
+            <div class="energy-badge-overlay" id="energyOverlayBadge">Початковий стан системи</div>
+          </div>
+
+          <!-- Панель прогресу 5 етапів -->
+          <div class="timeline-panel">
+            <div class="step-grid" id="stepButtonsWrap">
+              <button type="button" class="step-btn active" data-step="0">1. Реагенти</button>
+              <button type="button" class="step-btn" data-step="1">2. Активація</button>
+              <button type="button" class="step-btn" data-step="2">3. Розрив зв'язків</button>
+              <button type="button" class="step-btn" data-step="3">4. Спалах (ΔH)</button>
+              <button type="button" class="step-btn" data-step="4">5. Продукти</button>
+            </div>
+
+            <div class="scrubber-line">
+              <input type="range" id="progressSlider" min="0" max="100" step="0.2" value="0" aria-label="Прогрес реакції">
+              <span class="progress-readout" id="progressPercent">0%</span>
+            </div>
+
+            <div class="stage-caption" id="stageCaptionBox">
+              <strong>Етап 1. Вихідні реагенти: 1 молекула CH₄ та 2 молекули O₂</strong>
+              Молекула метану має тетраедричну будову (кут H–C–H ≈ 109.5°), а дві молекули кисню містять міцні подвійні зв'язки O=O. За кімнатної температури реакція не починається без джерела запалювання.
+            </div>
+          </div>
+
+          <!-- Кнопки керування анімацією -->
+          <div class="controls-bar">
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="playPauseBtn">
+                <span id="playPauseIcon">▶</span>
+                <span id="playPauseText">Старт</span>
+              </button>
+              <button type="button" class="btn" id="restartBtn">
+                ↺ Повтор
+              </button>
+              <button type="button" class="btn" id="nextStepBtn">
+                Наступний етап ⏭
+              </button>
+            </div>
+
+            <div class="speed-group" aria-label="Швидкість анімації">
+              <button type="button" class="speed-btn" data-speed="0.5">0.5x</button>
+              <button type="button" class="speed-btn active" data-speed="1">1x</button>
+              <button type="button" class="speed-btn" data-speed="1.5">1.5x</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ПРАВА КОЛОНКА: СТЕХІОМЕТРИЧНИЙ КОНСТРУКТОР ТА АНАЛІЗАТОР -->
+      <section class="card" aria-label="Стехіометричний конструктор">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2">
+              <path d="M9 3h6"></path>
+              <path d="M10 3v5l-4.5 8.5A2 2 0 0 0 7.2 19.5h9.6a2 2 0 0 0 1.7-3L14 8V3"></path>
+            </svg>
+            Стехіометричний конструктор суміші
+          </h2>
+          <button type="button" class="btn" id="syncCanvasBtn" style="padding:5px 10px; font-size:0.76rem;">
+            Показати суміш на сцені
+          </button>
+        </div>
+
+        <div class="card-body">
+          <!-- Кількість молекул метану -->
+          <div class="reagent-control-box">
+            <div class="reagent-header">
+              <span class="reagent-name">
+                <i class="dot c"></i> Кількість молекул метану N(CH<sub>4</sub>)
+              </span>
+              <div class="stepper-wrap">
+                <button type="button" class="step-circle-btn" id="ch4Dec" aria-label="Зменшити кількість метану">−</button>
+                <span class="count-badge" id="ch4CountLabel">1</span>
+                <button type="button" class="step-circle-btn" id="ch4Inc" aria-label="Збільшити кількість метану">+</button>
+              </div>
+            </div>
+            <input type="range" class="reagent-slider" id="ch4Slider" min="1" max="5" step="1" value="1">
+          </div>
+
+          <!-- Кількість молекул кисню -->
+          <div class="reagent-control-box">
+            <div class="reagent-header">
+              <span class="reagent-name">
+                <i class="dot o"></i> Кількість молекул кисню N(O<sub>2</sub>)
+              </span>
+              <div class="stepper-wrap">
+                <button type="button" class="step-circle-btn" id="o2Dec" aria-label="Зменшити кількість кисню">−</button>
+                <span class="count-badge" id="o2CountLabel">2</span>
+                <button type="button" class="step-circle-btn" id="o2Inc" aria-label="Збільшити кількість кисню">+</button>
+              </div>
+            </div>
+            <input type="range" class="reagent-slider" id="o2Slider" min="1" max="12" step="1" value="2">
+          </div>
+
+          <!-- Розумний аналізатор умов згоряння -->
+          <div class="combustion-status-card stoich" id="combustionStatusCard">
+            <div class="status-top-row">
+              <span class="status-title" id="statusTitle">🔵 Повне стехіометричне згоряння</span>
+              <span class="ratio-pill" id="ratioPill">N(O₂) : N(CH₄) = 2 : 1</span>
+            </div>
+            <div class="status-desc" id="statusDesc">
+              Кількість кисню точно відповідає рівнянню реакції (на 1 молекулу CH₄ припадає 2 молекули O₂). Утворюються лише CO₂ і H₂O, реагенти витрачаються повністю, полум'я рівне блакитне.
+            </div>
+            <div id="quickFixWrap"></div>
+          </div>
+
+          <!-- Таблиця закону збереження атомів -->
+          <div class="atoms-table-wrap">
+            <div class="atoms-table-header">
+              <span>Закон збереження атомів у системі</span>
+              <span class="match-ok" id="conservationVerdict">Баланс зійшовся (100%)</span>
+            </div>
+            <table class="atoms-table">
+              <thead>
+                <tr>
+                  <th>Хімічний елемент</th>
+                  <th>ДО реакції (реагенти)</th>
+                  <th>ПІСЛЯ реакції (продукти + залишок)</th>
+                  <th>Статус</th>
+                </tr>
+              </thead>
+              <tbody id="atomsTableBody">
+                <!-- Заповнюється динамічно через JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ======================================================================
+         НИЖНЯ НАВЧАЛЬНА ПАНЕЛЬ З ВКЛАДКАМИ
+         ====================================================================== -->
+    <section class="card theory-section" aria-label="Навчальна інформаційна панель">
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-essence">1. Суть горіння та рівняння</button>
+        <button type="button" class="tab-btn" data-tab="tab-redox">2. Окиснення та ступені окиснення</button>
+        <button type="button" class="tab-btn" data-tab="tab-energy">3. Енергетика реакції</button>
+        <button type="button" class="tab-btn" data-tab="tab-balance">4. Розстановка коефіцієнтів</button>
+        <button type="button" class="tab-btn" data-tab="tab-quiz">5. Міні-тест (Самоперевірка)</button>
+      </div>
+
+      <!-- ВКЛАДКА 1: СУТЬ ГОРІННЯ -->
+      <div class="tab-pane active" id="tab-essence">
+        <div class="theory-grid-2">
+          <div>
+            <h3>Що таке реакція горіння метану?</h3>
+            <p>
+              <strong>Горіння</strong> — це швидка екзотермічна окисно-відновна реакція, що супроводжується виділенням значної кількості теплоти та світла (полум'ям). Метан (CH<sub>4</sub>) є основним компонентом природного газу (85–98%) і широко використовується як високоефективне паливо.
+            </p>
+            <p>
+              За достатнього доступу кисню (співвідношення об'ємів або кількості речовини <strong>CH<sub>4</sub> : O<sub>2</sub> = 1 : 2</strong>) відбувається <strong>повне згоряння</strong> з утворенням вуглекислого газу (CO<sub>2</sub>) та водяної пари (H<sub>2</sub>O).
+            </p>
+            <div class="info-box">
+              <h4>Три умови виникнення горіння («трикутник вогню»)</h4>
+              <div class="fire-triangle">
+                <div class="tri-item">
+                  <strong>1. Горюча речовина</strong>
+                  <span>Метан CH<sub>4</sub> у газоподібному стані</span>
+                </div>
+                <div class="tri-item">
+                  <strong>2. Окисник</strong>
+                  <span>Кисень повітря O<sub>2</sub> (не менше 2 моль на 1 моль CH<sub>4</sub>)</span>
+                </div>
+                <div class="tri-item">
+                  <strong>3. Джерело запалювання</strong>
+                  <span>Нагрівання до температури займання (~540–600 °C)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="info-box">
+              <h4>Порівняння повного та неповного згоряння метану</h4>
+              <p style="font-size:0.86rem; margin-bottom:8px;">
+                Якщо в газовому пальнику перекрити доступ повітря, полум'я стає жовтим і кіптявим через утворення продуктів неповного окиснення:
+              </p>
+              <p style="font-family:monospace; background:var(--bg-void); padding:10px; border-radius:6px; font-size:0.84rem; color:#e2e8f0;">
+                • Повне (надлишок O₂):<br>
+                &nbsp;&nbsp;CH₄ + 2O₂ → CO₂ + 2H₂O (блакитне полум'я)<br><br>
+                • Неповне (нестача O₂):<br>
+                &nbsp;&nbsp;2CH₄ + 3O₂ → 2CO + 4H₂O (чадний газ!)<br>
+                &nbsp;&nbsp;CH₄ + O₂ → C + 2H₂O (сажа, жовте полум'я)
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 2: ОКИСНЕННЯ ТА СТУПЕНІ ОКИСНЕННЯ -->
+      <div class="tab-pane" id="tab-redox">
+        <div class="theory-grid-2">
+          <div>
+            <h3>Окисно-відновна природа горіння</h3>
+            <p>
+              Горіння метану — це типова <strong>окисно-відновна реакція (ОВР)</strong>, під час якої відбувається перехід електронів від атомів Карбону до атомів Оксигену.
+            </p>
+            <p>
+              • У молекулі метану <strong>CH<sub>4</sub></strong> атом Карбону має найнижчий ступінь окиснення <strong>−4</strong> (оскільки ЕН(C) &gt; ЕН(H)). Під час реакції він віддає 8 електронів і переходить у найвищий ступінь окиснення <strong>+4</strong> у складі CO<sub>2</sub>. Отже, метан виступає <strong>відновником</strong> (сам він <em>окиснюється</em>).<br>
+              • У молекулі кисню <strong>O<sub>2</sub></strong> ступінь окиснення атомів Оксигену дорівнює <strong>0</strong>. Кожен атом Оксигену приєднує по 2 електрони, набуваючи ступеня окиснення <strong>−2</strong> у молекулах CO<sub>2</sub> та H<sub>2</sub>O. Кисень є сильним <strong>окисником</strong> (сам він <em>відновлюється</em>).
+            </p>
+          </div>
+
+          <div>
+            <div class="info-box">
+              <h4>Схема електронного балансу</h4>
+              <div class="redox-box">
+                C<sup>−4</sup>H<sub>4</sub><sup>+1</sup> + 2O<sub>2</sub><sup>0</sup> → C<sup>+4</sup>O<sub>2</sub><sup>−2</sup> + 2H<sub>2</sub><sup>+1</sup>O<sup>−2</sup><br><br>
+                C<sup>−4</sup> − 8e<sup>−</sup> → C<sup>+4</sup> &nbsp;|&nbsp; 1 &nbsp;<span class="ox-tag red">окиснення (відновник)</span><br>
+                O<sub>2</sub><sup>0</sup> + 4e<sup>−</sup> → 2O<sup>−2</sup> |&nbsp; 2 &nbsp;<span class="ox-tag ox">відновлення (окисник)</span>
+              </div>
+              <p style="font-size:0.84rem; margin-top:8px;">
+                Сумарно 1 молекула CH<sub>4</sub> віддає 8 електронів, а 2 молекули O<sub>2</sub> (4 атоми Оксигену) приймають 4 × 2 = 8 електронів.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 3: ЕНЕРГЕТИКА РЕАКЦІЇ -->
+      <div class="tab-pane" id="tab-energy">
+        <div class="theory-grid-2">
+          <div>
+            <h3>Чому під час горіння метану виділяється теплота?</h3>
+            <p>
+              Будь-яка хімічна реакція складається з двох енергетичних стадій:
+            </p>
+            <p>
+              1. <strong>Розрив старих хімічних зв'язків (ендотермічний процес, ΔH &gt; 0):</strong> щоб зруйнувати 4 зв'язки C–H у метані та 2 подвійні зв'язки O=O у кисні, система повинна поглинути енергію активації (тому потрібна іскра або нагрівання).<br>
+              2. <strong>Утворення нових хімічних зв'язків (екзотермічний процес, ΔH &lt; 0):</strong> під час формування 2 дуже міцних подвійних зв'язків C=O у молекулі CO<sub>2</sub> та 4 зв'язків O–H у двох молекулах H<sub>2</sub>O виділяється набагато більше енергії, ніж було витрачено на розрив вихідних зв'язків.
+            </p>
+            <div class="info-box">
+              <h4>Термохімічне рівняння реакції</h4>
+              <p style="font-weight:700; color:var(--flame-gold); font-size:0.96rem; margin:0;">
+                CH<sub>4</sub>(г) + 2O<sub>2</sub>(г) → CO<sub>2</sub>(г) + 2H<sub>2</sub>O(р); &nbsp; ΔH = −890 кДж/моль
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <!-- SVG Діаграма енергетичного профілю реакції -->
+            <div class="info-box" style="padding:12px;">
+              <h4>Енергетична діаграма перебігу реакції</h4>
+              <svg viewBox="0 0 460 245" width="100%" height="auto" role="img" aria-label="Енергетичний профіль екзотермічної реакції горіння метану">
+                <defs>
+                  <linearGradient id="curveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="42%" stop-color="#f59e0b"/>
+                    <stop offset="100%" stop-color="#10b981"/>
+                  </linearGradient>
+                </defs>
+                <!-- Осі координат -->
+                <line x1="48" y1="20" x2="48" y2="210" stroke="#64748b" stroke-width="2"/>
+                <line x1="48" y1="210" x2="440" y2="210" stroke="#64748b" stroke-width="2"/>
+                <text x="16" y="120" fill="#94a3b8" font-size="11" font-weight="700" transform="rotate(-90 16,120)" text-anchor="middle">Енергія системи (E)</text>
+                <text x="245" y="232" fill="#94a3b8" font-size="11" font-weight="700" text-anchor="middle">Координата реакції (хід перетворення)</text>
+
+                <!-- Рівень реагентів -->
+                <line x1="58" y1="95" x2="155" y2="95" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <text x="106" y="86" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">CH₄ + 2O₂</text>
+
+                <!-- Рівень продуктів -->
+                <line x1="295" y1="180" x2="425" y2="180" stroke="#10b981" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <text x="360" y="170" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">CO₂ + 2H₂O</text>
+
+                <!-- Крива енергії -->
+                <path d="M 65 95 C 125 95, 155 34, 200 34 C 245 34, 275 180, 340 180 L 420 180" fill="none" stroke="url(#curveGrad)" stroke-width="3.5"/>
+
+                <!-- Вершина перехідного стану -->
+                <circle cx="200" cy="34" r="4.5" fill="#f59e0b"/>
+                <text x="200" y="22" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="middle">Перехідний стан (розрив зв'язків)</text>
+
+                <!-- Стрілка Ea (енергія активації) -->
+                <line x1="150" y1="95" x2="150" y2="38" stroke="#f59e0b" stroke-width="1.8"/>
+                <polygon points="150,34 146,42 154,42" fill="#f59e0b"/>
+                <text x="142" y="68" fill="#fbbf24" font-size="10.5" font-weight="700" text-anchor="end">Eₐ (іскра)</text>
+
+                <!-- Стрілка ΔH -->
+                <line x1="312" y1="95" x2="312" y2="176" stroke="#ef4444" stroke-width="2"/>
+                <polygon points="312,180 308,172 316,172" fill="#ef4444"/>
+                <text x="320" y="138" fill="#fca5a5" font-size="11" font-weight="700">ΔH = −890 кДж/моль</text>
+                <text x="320" y="151" fill="#94a3b8" font-size="9.5">(виділення тепла і світла)</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 4: РОЗСТАНОВКА КОЕФІЦІЄНТІВ -->
+      <div class="tab-pane" id="tab-balance">
+        <div class="theory-grid-2">
+          <div>
+            <h3>Алгоритм урівнювання реакцій горіння органічних речовин</h3>
+            <p>
+              Щоб правильно розставити коефіцієнти в рівнянні горіння вуглеводнів, дотримуйтеся зручного правила <strong>«C → H → O»</strong>:
+            </p>
+            <p>
+              <strong>Крок 1 (Карбон):</strong> У лівій частині (1 молекула CH<sub>4</sub>) є 1 атом C, отже перед CO<sub>2</sub> ставимо коефіцієнт <strong>1</strong>.<br>
+              <strong>Крок 2 (Гідроген):</strong> У молекулі CH<sub>4</sub> міститься 4 атоми H, а в молекулі H<sub>2</sub>O — по 2 атоми H. Тому перед H<sub>2</sub>O ставимо коефіцієнт 4 : 2 = <strong>2</strong>.<br>
+              <strong>Крок 3 (Оксиген):</strong> Підраховуємо атоми O у правій частині: 2 (у CO<sub>2</sub>) + 2 × 1 (у 2H<sub>2</sub>O) = <strong>4 атоми O</strong>. Оскільки молекула кисню двоатомна (O<sub>2</sub>), перед нею ставимо коефіцієнт 4 : 2 = <strong>2</strong>.
+            </p>
+          </div>
+
+          <div>
+            <div class="info-box">
+              <h4>Інтерактивний тренажер: урівняйте рівняння</h4>
+              <p style="font-size:0.84rem;">Введіть найменші цілі коефіцієнти (якщо коефіцієнт дорівнює 1, введіть 1):</p>
+
+              <div class="coeff-sandbox">
+                <input type="number" min="1" max="20" value="1" class="coeff-input" id="c1" aria-label="Коефіцієнт перед метаном">
+                <span>CH<sub>4</sub> +</span>
+                <input type="number" min="1" max="20" value="1" class="coeff-input" id="c2" aria-label="Коефіцієнт перед киснем">
+                <span>O<sub>2</sub> →</span>
+                <input type="number" min="1" max="20" value="1" class="coeff-input" id="c3" aria-label="Коефіцієнт перед вуглекислим газом">
+                <span>CO<sub>2</sub> +</span>
+                <input type="number" min="1" max="20" value="1" class="coeff-input" id="c4" aria-label="Коефіцієнт перед водою">
+                <span>H<sub>2</sub>O</span>
+              </div>
+
+              <div style="display:flex; gap:10px; justify-content:center;">
+                <button type="button" class="btn btn-primary" id="checkCoeffBtn">Перевірити рівняння</button>
+              </div>
+              <div class="feedback-banner" id="coeffFeedback"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 5: МІНІ-ТЕСТ (САМОПЕРЕВІРКА) -->
+      <div class="tab-pane" id="tab-quiz">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h3>Самоперевірка знань (10–11 клас)</h3>
+          <span class="edu-badge" id="quizScoreBadge">Результат: не перевірено</span>
+        </div>
+
+        <div id="quizListContainer"></div>
+
+        <button type="button" class="btn btn-primary" id="submitQuizBtn">Перевірити всі відповіді</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       1. СТАН ЛАБОРАТОРІЇ ТА ДОВІДКОВІ ДАНІ
+       ========================================================================== */
+    const state = {
+      viewMode: 'detailed',   // 'detailed' | 'mixture'
+      progress: 0,            // 0..100
+      isPlaying: false,
+      speed: 1,
+      lastTime: null,
+
+      // Стехіометричний конструктор
+      nCH4: 1,
+      nO2: 2
+    };
+
+    const STAGES = [
+      {
+        range: [0, 20],
+        badge: 'Етап 1/5: Вихідні реагенти',
+        energy: 'Початковий стан (E₁)',
+        title: 'Етап 1. Вихідні реагенти: 1 молекула CH₄ та 2 молекули O₂',
+        desc: 'Молекула метану (CH₄) має тетраедричну форму з кутами H–C–H ≈ 109.5°, а дві молекули кисню (O₂) містять подвійні зв’язки O=O. За кімнатної температури молекули перебувають у тепловому русі, але хімічна реакція ще не відбувається.'
+      },
+      {
+        range: [20, 42],
+        badge: 'Етап 2/5: Зближення та активація',
+        energy: 'Поглинання Eₐ (іскра / нагрівання)',
+        title: 'Етап 2. Підведення енергії активації та зближення молекул',
+        desc: 'Під дією зовнішнього джерела запалювання (іскри або полум’я) кінетична енергія молекул різко зростає. Реагенти зближуються, а ковалентні зв’язки C–H та O=O починають розтягуватися й ослаблюватися.'
+      },
+      {
+        range: [42, 62],
+        badge: 'Етап 3/5: Розрив старих зв’язків',
+        energy: 'Ендотермічна стадія (+ΔH₁): розрив зв’язків',
+        title: 'Етап 3. Розрив 4 зв’язків C–H та 2 подвійних зв’язків O=O',
+        desc: 'Поглинута енергія активації витрачається на розрив усіх вихідних зв’язків. Система переходить у високоактивний перехідний стан, у якому вільні атоми C, H та O готові до перегрупування.'
+      },
+      {
+        range: [62, 85],
+        badge: 'Етап 4/5: Утворення зв’язків і спалах',
+        energy: 'Екзотермічна стадія (−ΔH₂): виділення тепла і світла',
+        title: 'Етап 4. Формування зв’язків O=C=O та H–O–H і спалах енергії',
+        desc: 'Атом Карбону утворює два міцні подвійні зв’язки з атомами Оксигену (CO₂), а чотири атоми Гідрогену сполучаються з двома іншими атомами Оксигену (2H₂O). Виділяється надлишок енергії (ΔH = −890 кДж/моль) у вигляді світла й теплоти!'
+      },
+      {
+        range: [85, 100],
+        badge: 'Етап 5/5: Продукти реакції',
+        energy: 'Кінцевий стан (E₂ < E₁, ΔH = −890 кДж/моль)',
+        title: 'Етап 5. Продукти реакції: вуглекислий газ (CO₂) та вода (2H₂O)',
+        desc: 'Утворилися лінійна молекула вуглекислого газу (O=C=O, 180°) та дві кутові молекули води (H–O–H, 104.5°). Закон збереження атомів виконано: C = 1, H = 4, O = 4.'
+      }
+    ];
+
+    /* ==========================================================================
+       2. ВІЗУАЛІЗАЦІЯ НА HTML5 CANVAS (CPK-МОДЕЛІ + ПОЛУМ'Я + СТЕНД СУМІШІ)
+       ========================================================================== */
+    const canvas = document.getElementById('labCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderCanvas();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function lerp(a, b, t) {
+      return a + (b - a) * Math.max(0, Math.min(1, t));
+    }
+
+    function smoothstep(e0, e1, x) {
+      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    // Малювання атома у стилі CPK
+    function drawAtom(x, y, el, scale = 1, glowColor = null) {
+      const baseR = { C: 20, H: 12.5, O: 17.5 };
+      const r = (baseR[el] || 15) * scale;
+
+      ctx.save();
+      if (glowColor) {
+        ctx.beginPath();
+        ctx.arc(x, y, r + 7 * scale, 0, Math.PI * 2);
+        ctx.fillStyle = glowColor;
+        ctx.fill();
+      }
+
+      const grad = ctx.createRadialGradient(x - r * 0.32, y - r * 0.32, r * 0.12, x, y, r);
+      if (el === 'C') {
+        grad.addColorStop(0, '#94a3b8');
+        grad.addColorStop(0.55, '#475569');
+        grad.addColorStop(1, '#1e293b');
+      } else if (el === 'H') {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.72, '#e0f2fe');
+        grad.addColorStop(1, '#7dd3fc');
+      } else if (el === 'O') {
+        grad.addColorStop(0, '#fca5a5');
+        grad.addColorStop(0.55, '#ef4444');
+        grad.addColorStop(1, '#7f1d1d');
+      }
+
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = el === 'H' ? 'rgba(56, 189, 248, 0.7)' : 'rgba(255, 255, 255, 0.25)';
+      ctx.stroke();
+
+      ctx.fillStyle = el === 'H' ? '#0f172a' : '#ffffff';
+      ctx.font = `800 ${Math.round((el === 'H' ? 11 : 13) * scale)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(el, x, y + 0.5);
+      ctx.restore();
+    }
+
+    // Малювання ковалентного зв'язку
+    function drawBond(x1, y1, x2, y2, type = 'single', alpha = 1, scale = 1) {
+      if (alpha <= 0.02) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineCap = 'round';
+
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+
+      if (type === 'double') {
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3.2 * scale;
+        const off = 4.2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x1 + nx * off, y1 + ny * off);
+        ctx.lineTo(x2 + nx * off, y2 + ny * off);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x1 - nx * off, y1 - ny * off);
+        ctx.lineTo(x2 - nx * off, y2 - ny * off);
+        ctx.stroke();
+      } else if (type === 'break') {
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 2.8 * scale;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      } else if (type === 'form') {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3.2 * scale;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3.8 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Малювання ефекту спалаху теплоти й світла (Етап 4)
+    function drawExothermicBurst(cx, cy, intensity, w, h) {
+      if (intensity <= 0.01) return;
+      ctx.save();
+
+      // Радіальне світіння полум'я (помаранчево-золоте + блакитне ядро)
+      const maxR = Math.min(w, h) * 0.48 * intensity;
+      const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, maxR);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${0.75 * intensity})`);
+      grad.addColorStop(0.22, `rgba(56, 189, 248, ${0.55 * intensity})`);
+      grad.addColorStop(0.55, `rgba(245, 158, 11, ${0.38 * intensity})`);
+      grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Світлові хвилі (кільця енергії)
+      for (let i = 1; i <= 3; i++) {
+        const waveR = maxR * (0.42 + i * 0.22);
+        ctx.beginPath();
+        ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
+        ctx.strokeStyle = i % 2 === 0
+          ? `rgba(56, 189, 248, ${0.42 * intensity})`
+          : `rgba(251, 191, 36, ${0.42 * intensity})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Теплові фотони / іскри, що розлітаються
+      const rayCount = 16;
+      for (let i = 0; i < rayCount; i++) {
+        const angle = (i / rayCount) * Math.PI * 2 + intensity * 0.6;
+        const rInner = 45 + intensity * 35;
+        const rOuter = rInner + 28 + (i % 3) * 14;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * rInner, cy + Math.sin(angle) * rInner);
+        ctx.lineTo(cx + Math.cos(angle) * rOuter, cy + Math.sin(angle) * rOuter);
+        ctx.strokeStyle = i % 2 === 0
+          ? `rgba(253, 224, 71, ${0.85 * intensity})`
+          : `rgba(56, 189, 248, ${0.85 * intensity})`;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      // Центральний напис про виділення енергії
+      ctx.fillStyle = `rgba(254, 240, 138, ${Math.min(1, intensity * 1.2)})`;
+      ctx.font = '800 14px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🔥 ВИДІЛЕННЯ ТЕПЛОТИ Й СВІТЛА (ΔH = −890 кДж/моль)', cx, 36);
+
+      ctx.restore();
+    }
+
+    // Малювання іскри активації (Етап 2)
+    function drawActivationSpark(cx, cy, intensity) {
+      if (intensity <= 0.01) return;
+      ctx.save();
+      const grad = ctx.createRadialGradient(cx, cy - 55, 2, cx, cy - 55, 65 * intensity);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * intensity})`);
+      grad.addColorStop(0.35, `rgba(56, 189, 248, ${0.7 * intensity})`);
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 55, 65 * intensity, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = `rgba(125, 211, 252, ${intensity})`;
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚡ Енергія активації Eₐ (запалювання)', cx, 36);
+      ctx.restore();
+    }
+
+    // РЕНДЕР РЕЖИМУ 1: ДЕТАЛЬНИЙ МЕХАНІЗМ 1 МОЛЕКУЛИ CH4 + 2O2
+    function renderDetailedMode(w, h) {
+      const p = state.progress;
+      const cx = w / 2;
+      const cy = h / 2 + 8;
+      const scale = Math.min(1.05, w / 680);
+
+      // Фази анімації
+      const tApproach = smoothstep(16, 42, p);
+      const tBreak = smoothstep(42, 62, p);
+      const tForm = smoothstep(62, 85, p);
+      const tFinal = smoothstep(84, 100, p);
+
+      // Ефект іскри на етапі 2 (пік ~32%)
+      const sparkAlpha = p >= 18 && p <= 44 ? Math.sin(((p - 18) / 26) * Math.PI) : 0;
+      drawActivationSpark(cx, cy, sparkAlpha);
+
+      // Ефект спалаху полум'я на етапі 4 (пік ~74%)
+      const burstAlpha = p >= 62 && p <= 88 ? Math.sin(((p - 62) / 26) * Math.PI) : 0;
+      drawExothermicBurst(cx, cy, burstAlpha, w, h);
+
+      // Легка теплова вібрація
+      const vibAmp = (p > 18 && p < 65) ? 2.4 : 0.8;
+      const vibX = Math.sin(p * 0.9) * vibAmp;
+      const vibY = Math.cos(p * 1.1) * vibAmp;
+
+      // --- КООРДИНАТИ АТОМА КАРБОНУ (C) ---
+      // Починає ліворуч, переміщується в центр, у продуктах стає центром CO2 (ліворуч від центра)
+      const cX = lerp(cx - 145 * scale, cx - 22 * scale, tApproach) + lerp(0, -68 * scale, tFinal) + vibX * 0.4;
+      const cY = cy + vibY * 0.4;
+
+      // --- КООРДИНАТИ 4 АТОМІВ ГІДРОГЕНУ (H1, H2, H3, H4) ---
+      // У метані: тетраедрична проекція навколо C
+      const chDist = 52 * scale;
+      const ch4Offsets = [
+        { dx: 0, dy: -chDist },                              // верхній H1
+        { dx: -chDist * 0.92, dy: chDist * 0.42 },           // лівий нижній H2
+        { dx: chDist * 0.92, dy: chDist * 0.42 },            // правий нижній H3
+        { dx: chDist * 0.34, dy: -chDist * 0.38 }            // об'ємний передній H4
+      ];
+
+      // Початкові позиції H у CH4
+      const hStart = ch4Offsets.map(o => ({
+        x: cX + o.dx + vibX,
+        y: cY + o.dy + vibY
+      }));
+
+      // --- КООРДИНАТИ 4 АТОМІВ ОКСИГЕНУ (O1, O2 з першої O2; O3, O4 з другої O2) ---
+      // O1 та O2 утворять CO2 (зв'яжуться з C: O1=C=O2)
+      // O3 стане центром верхньої H2O (зв'яжеться з H1 і H4)
+      // O4 стане центром нижньої H2O (зв'яжеться з H2 і H3)
+      const o1StartX = lerp(cx + 125 * scale, cx + 48 * scale, tApproach) - vibX;
+      const o1StartY = lerp(cy - 68 * scale, cy - 36 * scale, tApproach);
+      const o2StartX = o1StartX + 52 * scale;
+      const o2StartY = o1StartY;
+
+      const o3StartX = lerp(cx + 125 * scale, cx + 48 * scale, tApproach) + vibX;
+      const o3StartY = lerp(cy + 68 * scale, cy + 36 * scale, tApproach);
+      const o4StartX = o3StartX + 52 * scale;
+      const o4StartY = o3StartY;
+
+      // Цільові позиції для CO2 (лінійна O1=C=O2, кут 180°)
+      const co2Dist = 54 * scale;
+      const o1TargetX = cX - co2Dist;
+      const o1TargetY = cY;
+      const o2TargetX = cX + co2Dist;
+      const o2TargetY = cY;
+
+      const o1X = lerp(o1StartX, o1TargetX, tForm);
+      const o1Y = lerp(o1StartY, o1TargetY, tForm);
+      const o2X = lerp(o2StartX, o2TargetX, tForm);
+      const o2Y = lerp(o2StartY, o2TargetY, tForm);
+
+      // Цільові позиції для 2 молекул H2O (праворуч, кутова геометрія 104.5°)
+      const h2o1CenterX = cx + lerp(75 * scale, 115 * scale, tFinal);
+      const h2o1CenterY = cy - 62 * scale;
+
+      const h2o2CenterX = cx + lerp(75 * scale, 115 * scale, tFinal);
+      const h2o2CenterY = cy + 64 * scale;
+
+      const o3X = lerp(o3StartX, h2o1CenterX, tForm);
+      const o3Y = lerp(o3StartY, h2o1CenterY, tForm);
+      const o4X = lerp(o4StartX, h2o2CenterX, tForm);
+      const o4Y = lerp(o4StartY, h2o2CenterY, tForm);
+
+      // Кут H-O-H = 104.5° => половинний кут = 52.25°
+      const ohLen = 40 * scale;
+      const halfAngle = (52.25 * Math.PI) / 180;
+      const hTargets = [
+        // H1 -> верхня вода (ліве плече)
+        { x: o3X - Math.sin(halfAngle) * ohLen, y: o3Y + Math.cos(halfAngle) * ohLen },
+        // H2 -> нижня вода (ліве плече)
+        { x: o4X - Math.sin(halfAngle) * ohLen, y: o4Y + Math.cos(halfAngle) * ohLen },
+        // H3 -> нижня вода (праве плече)
+        { x: o4X + Math.sin(halfAngle) * ohLen, y: o4Y + Math.cos(halfAngle) * ohLen },
+        // H4 -> верхня вода (праве плече)
+        { x: o3X + Math.sin(halfAngle) * ohLen, y: o3Y + Math.cos(halfAngle) * ohLen }
+      ];
+
+      const hPos = hStart.map((st, idx) => ({
+        x: lerp(st.x, hTargets[idx].x, tForm),
+        y: lerp(st.y, hTargets[idx].y, tForm)
+      }));
+
+      // --- 1. МАЛЮВАННЯ СТАРИХ ЗВ'ЯЗКІВ (C–H та O=O), ЯКІ РОЗРИВАЮТЬСЯ ---
+      if (tBreak < 1) {
+        const oldType = tBreak > 0.04 ? 'break' : 'single';
+        const oldDoubleType = tBreak > 0.04 ? 'break' : 'double';
+        const alpha = 1 - tBreak;
+
+        hPos.forEach(hp => drawBond(cX, cY, hp.x, hp.y, oldType, alpha, scale));
+        drawBond(o1X, o1Y, o2X, o2Y, oldDoubleType, alpha, scale);
+        drawBond(o3X, o3Y, o4X, o4Y, oldDoubleType, alpha, scale);
+      }
+
+      // --- 2. МАЛЮВАННЯ НОВИХ ЗВ'ЯЗКІВ (O=C=O та 2 H–O–H), ЯКІ УТВОРЮЮТЬСЯ ---
+      if (tForm > 0.04) {
+        const newDouble = tForm < 0.92 ? 'form' : 'double';
+        const newSingle = tForm < 0.92 ? 'form' : 'single';
+        const alpha = tForm;
+
+        // CO2: O1 = C = O2
+        drawBond(cX, cY, o1X, o1Y, newDouble, alpha, scale);
+        drawBond(cX, cY, o2X, o2Y, newDouble, alpha, scale);
+
+        // H2O №1: H1 - O3 - H4
+        drawBond(o3X, o3Y, hPos[0].x, hPos[0].y, newSingle, alpha, scale);
+        drawBond(o3X, o3Y, hPos[3].x, hPos[3].y, newSingle, alpha, scale);
+
+        // H2O №2: H2 - O4 - H3
+        drawBond(o4X, o4Y, hPos[1].x, hPos[1].y, newSingle, alpha, scale);
+        drawBond(o4X, o4Y, hPos[2].x, hPos[2].y, newSingle, alpha, scale);
+      }
+
+      // --- 3. МАЛЮВАННЯ АТОМІВ ---
+      const activeGlow = (p >= 40 && p <= 84) ? 'rgba(245, 158, 11, 0.24)' : null;
+
+      // Задній атом H4 малюємо перед C на старті для 3D-ефекту тетраедра
+      if (tForm < 0.3) drawAtom(hPos[3].x, hPos[3].y, 'H', scale, activeGlow);
+
+      drawAtom(cX, cY, 'C', scale, activeGlow);
+      drawAtom(hPos[0].x, hPos[0].y, 'H', scale, activeGlow);
+      drawAtom(hPos[1].x, hPos[1].y, 'H', scale, activeGlow);
+      drawAtom(hPos[2].x, hPos[2].y, 'H', scale, activeGlow);
+      if (tForm >= 0.3) drawAtom(hPos[3].x, hPos[3].y, 'H', scale, activeGlow);
+
+      drawAtom(o1X, o1Y, 'O', scale, activeGlow);
+      drawAtom(o2X, o2Y, 'O', scale, activeGlow);
+      drawAtom(o3X, o3Y, 'O', scale, activeGlow);
+      drawAtom(o4X, o4Y, 'O', scale, activeGlow);
+
+      // --- 4. ПІДПИСИ МОЛЕКУЛ ТА ГЕОМЕТРІЇ ---
+      ctx.save();
+      ctx.font = '700 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+
+      if (p < 48) {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText('Метан (CH₄) • 109.5°', cX, cy + 88 * scale);
+        ctx.fillText('2 молекули кисню (2O₂)', (o1X + o2X) / 2, cy + 108 * scale);
+      } else if (p >= 48 && p < 66) {
+        ctx.fillStyle = '#fb923c';
+        ctx.fillText('Перехідний стан: розрив зв’язків C–H та O=O', cx, h - 18);
+      } else {
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('Вуглекислий газ (CO₂) • 180°', cX, cy + 56 * scale);
+        ctx.fillStyle = '#6ee7b7';
+        ctx.fillText('2 молекули води (2H₂O) • 104.5°', h2o2CenterX, h2o2CenterY + 56 * scale);
+      }
+      ctx.restore();
+    }
+
+    // Міні-малювання окремих молекул для стехіометричного стенду суміші
+    function drawMiniMolecule(type, x, y, s = 0.56) {
+      if (type === 'CH4') {
+        const d = 30 * s;
+        drawBond(x, y, x, y - d, 'single', 1, s);
+        drawBond(x, y, x - d * 0.9, y + d * 0.45, 'single', 1, s);
+        drawBond(x, y, x + d * 0.9, y + d * 0.45, 'single', 1, s);
+        drawBond(x, y, x + d * 0.35, y - d * 0.35, 'single', 1, s);
+        drawAtom(x + d * 0.35, y - d * 0.35, 'H', s);
+        drawAtom(x, y, 'C', s);
+        drawAtom(x, y - d, 'H', s);
+        drawAtom(x - d * 0.9, y + d * 0.45, 'H', s);
+        drawAtom(x + d * 0.9, y + d * 0.45, 'H', s);
+      } else if (type === 'O2') {
+        const d = 16 * s;
+        drawBond(x - d, y, x + d, y, 'double', 1, s);
+        drawAtom(x - d, y, 'O', s);
+        drawAtom(x + d, y, 'O', s);
+      } else if (type === 'CO2') {
+        const d = 32 * s;
+        drawBond(x - d, y, x, y, 'double', 1, s);
+        drawBond(x, y, x + d, y, 'double', 1, s);
+        drawAtom(x, y, 'C', s);
+        drawAtom(x - d, y, 'O', s);
+        drawAtom(x + d, y, 'O', s);
+      } else if (type === 'H2O') {
+        const d = 24 * s;
+        const a = (52.25 * Math.PI) / 180;
+        const hx1 = x - Math.sin(a) * d, hy1 = y + Math.cos(a) * d;
+        const hx2 = x + Math.sin(a) * d, hy2 = y + Math.cos(a) * d;
+        drawBond(x, y, hx1, hy1, 'single', 1, s);
+        drawBond(x, y, hx2, hy2, 'single', 1, s);
+        drawAtom(x, y, 'O', s);
+        drawAtom(hx1, hy1, 'H', s);
+        drawAtom(hx2, hy2, 'H', s);
+      } else if (type === 'CO') {
+        const d = 16 * s;
+        drawBond(x - d, y, x + d, y, 'double', 1, s);
+        drawAtom(x - d, y, 'C', s);
+        drawAtom(x + d, y, 'O', s);
+      } else if (type === 'C') {
+        drawAtom(x, y, 'C', s * 1.15);
+      }
+    }
+
+    // РЕНДЕР РЕЖИМУ 2: СТЕХІОМЕТРИЧНИЙ СТЕНД СУМІШІ (ДО І ПІСЛЯ РЕАКЦІЇ)
+    function renderMixtureMode(w, h) {
+      const nCH4 = state.nCH4;
+      const nO2 = state.nO2;
+      const calc = calculateStoichiometry(nCH4, nO2);
+
+      // Розділювач екрана: ДО реакції | ПІСЛЯ реакції
+      const midX = w / 2;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(midX, 46);
+      ctx.lineTo(midX, h - 20);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Заголовки колонок
+      ctx.font = '800 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(`ДО РЕАКЦІЇ (${nCH4} CH₄ + ${nO2} O₂)`, midX / 2, 56);
+
+      ctx.fillStyle = calc.mode === 'incomplete' ? '#fbbf24' : '#34d399';
+      ctx.fillText('ПІСЛЯ РЕАКЦІЇ (Продукти + залишок)', midX + midX / 2, 56);
+
+      // Сітка лівої частини (Реагенти)
+      const leftItems = [];
+      for (let i = 0; i < nCH4; i++) leftItems.push('CH4');
+      for (let i = 0; i < nO2; i++) leftItems.push('O2');
+
+      const drawGrid = (items, startX, boxW) => {
+        const cols = Math.min(4, Math.max(2, Math.ceil(Math.sqrt(items.length))));
+        const rows = Math.ceil(items.length / cols);
+        const cellW = (boxW - 24) / cols;
+        const cellH = Math.min(68, (h - 95) / Math.max(1, rows));
+
+        items.forEach((mol, idx) => {
+          const r = Math.floor(idx / cols);
+          const c = idx % cols;
+          const mx = startX + 12 + cellW * (c + 0.5);
+          const my = 88 + cellH * (r + 0.45);
+          drawMiniMolecule(mol, mx, my, 0.52);
+        });
+      };
+
+      drawGrid(leftItems, 10, midX - 20);
+
+      // Сітка правої частини (Продукти + непрореаговані молекули)
+      const rightItems = [];
+      for (let i = 0; i < calc.prodCO2; i++) rightItems.push('CO2');
+      for (let i = 0; i < calc.prodCO; i++) rightItems.push('CO');
+      for (let i = 0; i < calc.prodC; i++) rightItems.push('C');
+      for (let i = 0; i < calc.prodH2O; i++) rightItems.push('H2O');
+      for (let i = 0; i < calc.remO2; i++) rightItems.push('O2');
+      for (let i = 0; i < calc.remCH4; i++) rightItems.push('CH4');
+
+      drawGrid(rightItems, midX + 10, midX - 20);
+
+      // Підпис під правою частиною
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(calc.summaryShort, midX + midX / 2, h - 14);
+      ctx.restore();
+    }
+
+    function renderCanvas() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      ctx.clearRect(0, 0, w, h);
+
+      if (state.viewMode === 'detailed') {
+        renderDetailedMode(w, h);
+      } else {
+        renderMixtureMode(w, h);
+      }
+    }
+
+    /* ==========================================================================
+       3. КЕРУВАННЯ ВІДТВОРЕННЯМ АНІМАЦІЇ
+       ========================================================================== */
+    const progressSlider = document.getElementById('progressSlider');
+    const progressPercent = document.getElementById('progressPercent');
+    const stageOverlayBadge = document.getElementById('stageOverlayBadge');
+    const energyOverlayBadge = document.getElementById('energyOverlayBadge');
+    const stageCaptionBox = document.getElementById('stageCaptionBox');
+    const stepBtns = document.querySelectorAll('.step-btn');
+
+    function updateAnimationUI() {
+      const p = state.progress;
+      progressSlider.value = p;
+      progressPercent.textContent = `${Math.round(p)}%`;
+
+      let stageIdx = 0;
+      for (let i = 0; i < STAGES.length; i++) {
+        if (p >= STAGES[i].range[0] && p <= STAGES[i].range[1]) {
+          stageIdx = i;
+          break;
+        }
+      }
+
+      const st = STAGES[stageIdx];
+      stageOverlayBadge.textContent = state.viewMode === 'detailed'
+        ? st.badge
+        : `Стенд суміші: ${state.nCH4} CH₄ + ${state.nO2} O₂`;
+      energyOverlayBadge.textContent = state.viewMode === 'detailed'
+        ? st.energy
+        : 'Закон збереження атомів';
+
+      stageCaptionBox.innerHTML = `<strong>${st.title}</strong>${st.desc}`;
+      stepBtns.forEach((btn, i) => btn.classList.toggle('active', i === stageIdx));
+
+      renderCanvas();
+    }
+
+    function animLoop(ts) {
+      if (!state.isPlaying) return;
+      if (!state.lastTime) state.lastTime = ts;
+      const dt = (ts - state.lastTime) / 1000;
+      state.lastTime = ts;
+
+      state.progress += dt * 10 * state.speed;
+      if (state.progress >= 100) {
+        state.progress = 100;
+        setPlaying(false);
+      }
+      updateAnimationUI();
+
+      if (state.isPlaying) requestAnimationFrame(animLoop);
+    }
+
+    function setPlaying(play) {
+      state.isPlaying = play;
+      state.lastTime = null;
+      const icon = document.getElementById('playPauseIcon');
+      const text = document.getElementById('playPauseText');
+
+      if (play) {
+        if (state.viewMode !== 'detailed') switchViewMode('detailed');
+        if (state.progress >= 100) state.progress = 0;
+        icon.textContent = '⏸';
+        text.textContent = 'Пауза';
+        requestAnimationFrame(animLoop);
+      } else {
+        icon.textContent = '▶';
+        text.textContent = 'Старт';
+      }
+    }
+
+    document.getElementById('playPauseBtn').addEventListener('click', () => setPlaying(!state.isPlaying));
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      state.progress = 0;
+      updateAnimationUI();
+      setPlaying(true);
+    });
+
+    document.getElementById('nextStepBtn').addEventListener('click', () => {
+      if (state.viewMode !== 'detailed') switchViewMode('detailed');
+      setPlaying(false);
+      const stops = [0, 30, 52, 74, 100];
+      const next = stops.find(s => s > state.progress + 2);
+      state.progress = next !== undefined ? next : 0;
+      updateAnimationUI();
+    });
+
+    progressSlider.addEventListener('input', (e) => {
+      if (state.viewMode !== 'detailed') switchViewMode('detailed');
+      setPlaying(false);
+      state.progress = parseFloat(e.target.value);
+      updateAnimationUI();
+    });
+
+    stepBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.viewMode !== 'detailed') switchViewMode('detailed');
+        setPlaying(false);
+        const stops = [0, 30, 52, 74, 100];
+        state.progress = stops[parseInt(btn.dataset.step, 10)];
+        updateAnimationUI();
+      });
+    });
+
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.speed = parseFloat(btn.dataset.speed);
+      });
+    });
+
+    function switchViewMode(mode) {
+      state.viewMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      if (mode === 'mixture') setPlaying(false);
+      updateAnimationUI();
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchViewMode(btn.dataset.mode));
+    });
+
+    document.getElementById('syncCanvasBtn').addEventListener('click', () => {
+      switchViewMode('mixture');
+    });
+
+    /* ==========================================================================
+       4. СТЕХІОМЕТРИЧНИЙ КОНСТРУКТОР ТА ЗАКОН ЗБЕРЕЖЕННЯ АТОМІВ
+       ========================================================================== */
+    function calculateStoichiometry(nCH4, nO2) {
+      const requiredO2 = 2 * nCH4;
+      const atomsBefore = {
+        C: nCH4,
+        H: 4 * nCH4,
+        O: 2 * nO2
+      };
+
+      let mode = 'stoich';
+      let prodCO2 = 0, prodCO = 0, prodC = 0, prodH2O = 0, remO2 = 0, remCH4 = 0;
+      let summaryShort = '';
+
+      if (nO2 === requiredO2) {
+        // Повне стехіометричне згоряння
+        mode = 'stoich';
+        prodCO2 = nCH4;
+        prodH2O = 2 * nCH4;
+        summaryShort = `Утворено: ${prodCO2} CO₂ + ${prodH2O} H₂O (залишку немає)`;
+      } else if (nO2 > requiredO2) {
+        // Повне згоряння з надлишком кисню
+        mode = 'excess';
+        prodCO2 = nCH4;
+        prodH2O = 2 * nCH4;
+        remO2 = nO2 - requiredO2;
+        summaryShort = `Утворено: ${prodCO2} CO₂ + ${prodH2O} H₂O | Залишок: ${remO2} O₂`;
+      } else {
+        // Нестача кисню -> неповне згоряння (розподіл O на воду і CO/C/CO2 зі збереженням усіх атомів!)
+        mode = 'incomplete';
+        // Весь Гідроген зв'язується у воду насамперед, якщо вистачає O, або частина CH4 залишається
+        const maxBurnedCH4 = Math.min(nCH4, nO2); // 1 O2 дає як мінімум 2H2O + C
+        remCH4 = nCH4 - maxBurnedCH4;
+        prodH2O = 2 * maxBurnedCH4;
+
+        // Атоми Оксигену, що залишилися після утворення води:
+        let freeO = 2 * nO2 - prodH2O;
+        // Розподіляємо вільний Оксиген між атомами Карбону (maxBurnedCH4):
+        // Спочатку кожному C по 1 O (утворюється CO), потім другий O (утворюється CO2)
+        const cAtoms = maxBurnedCH4;
+        if (freeO >= cAtoms) {
+          const extraO = freeO - cAtoms;
+          prodCO2 = Math.min(cAtoms, extraO);
+          prodCO = cAtoms - prodCO2;
+        } else {
+          prodCO = freeO;
+          prodC = cAtoms - prodCO;
+        }
+
+        const parts = [];
+        if (prodCO2 > 0) parts.push(`${prodCO2} CO₂`);
+        if (prodCO > 0) parts.push(`${prodCO} CO`);
+        if (prodC > 0) parts.push(`${prodC} C (сажа)`);
+        if (prodH2O > 0) parts.push(`${prodH2O} H₂O`);
+        if (remCH4 > 0) parts.push(`залишок ${remCH4} CH₄`);
+        summaryShort = `Неповне згоряння: ${parts.join(' + ')}`;
+      }
+
+      const atomsAfter = {
+        C: prodCO2 + prodCO + prodC + remCH4,
+        H: 2 * prodH2O + 4 * remCH4,
+        O: 2 * prodCO2 + prodCO + prodH2O + 2 * remO2
+      };
+
+      return {
+        mode,
+        requiredO2,
+        prodCO2,
+        prodCO,
+        prodC,
+        prodH2O,
+        remO2,
+        remCH4,
+        atomsBefore,
+        atomsAfter,
+        summaryShort
+      };
+    }
+
+    function updateStoichiometryUI() {
+      const nCH4 = state.nCH4;
+      const nO2 = state.nO2;
+
+      document.getElementById('ch4CountLabel').textContent = nCH4;
+      document.getElementById('ch4Slider').value = nCH4;
+      document.getElementById('o2CountLabel').textContent = nO2;
+      document.getElementById('o2Slider').value = nO2;
+
+      const res = calculateStoichiometry(nCH4, nO2);
+
+      // Спрощення запису співвідношення
+      const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+      const d = gcd(nO2, nCH4);
+      document.getElementById('ratioPill').textContent = `N(O₂) : N(CH₄) = ${nO2 / d} : ${nCH4 / d}`;
+
+      const card = document.getElementById('combustionStatusCard');
+      const title = document.getElementById('statusTitle');
+      const desc = document.getElementById('statusDesc');
+      const fixWrap = document.getElementById('quickFixWrap');
+
+      card.className = `combustion-status-card ${res.mode}`;
+      fixWrap.innerHTML = '';
+
+      if (res.mode === 'stoich') {
+        title.innerHTML = '🔵 Повне стехіометричне згоряння';
+        desc.innerHTML = `Кількість кисню точно відповідає рівнянню (<strong>${nO2} O₂</strong> на <strong>${nCH4} CH₄</strong>). Усі реагенти перетворюються на <strong>${res.prodCO2} CO₂</strong> та <strong>${res.prodH2O} H₂O</strong>. Полум'я рівне блакитне.`;
+      } else if (res.mode === 'excess') {
+        title.innerHTML = '🟢 Повне згоряння (надлишок кисню)';
+        desc.innerHTML = `Кисню взято з надлишком (потрібно ${res.requiredO2} O₂, взято ${nO2} O₂). Метан згоряє повністю до <strong>${res.prodCO2} CO₂</strong> та <strong>${res.prodH2O} H₂O</strong>, а <strong>${res.remO2} молекул(и) O₂</strong> залишаються непрореагованими.`;
+      } else {
+        const deficit = res.requiredO2 - nO2;
+        title.innerHTML = '🟡 Увага: нестача кисню (неповне згоряння!)';
+        desc.innerHTML = `Для повного згоряння ${nCH4} CH₄ потрібно <strong>${res.requiredO2} O₂</strong>, але наявно лише ${nO2} O₂ (<strong>не вистачає ${deficit} молекул(и) O₂</strong>). Утворюються отруйний чадний газ (<strong>CO</strong>) або сажа (<strong>C</strong>), полум'я стає жовтим і кіптявим.`;
+        fixWrap.innerHTML = `<button type="button" class="quick-fix-btn" id="autoBalanceO2Btn">Додати кисень до норми (${res.requiredO2} O₂)</button>`;
+        document.getElementById('autoBalanceO2Btn').addEventListener('click', () => {
+          state.nO2 = res.requiredO2;
+          updateStoichiometryUI();
+        });
+      }
+
+      // Оновлення таблиці збереження атомів
+      const tbody = document.getElementById('atomsTableBody');
+      tbody.innerHTML = `
+        <tr>
+          <td><span class="atom-badge"><i class="dot c"></i> Карбон (C)</span></td>
+          <td><strong>${res.atomsBefore.C}</strong></td>
+          <td><strong>${res.atomsAfter.C}</strong></td>
+          <td class="match-ok">✓ ${res.atomsBefore.C} = ${res.atomsAfter.C}</td>
+        </tr>
+        <tr>
+          <td><span class="atom-badge"><i class="dot h"></i> Гідроген (H)</span></td>
+          <td><strong>${res.atomsBefore.H}</strong></td>
+          <td><strong>${res.atomsAfter.H}</strong></td>
+          <td class="match-ok">✓ ${res.atomsBefore.H} = ${res.atomsAfter.H}</td>
+        </tr>
+        <tr>
+          <td><span class="atom-badge"><i class="dot o"></i> Оксиген (O)</span></td>
+          <td><strong>${res.atomsBefore.O}</strong></td>
+          <td><strong>${res.atomsAfter.O}</strong></td>
+          <td class="match-ok">✓ ${res.atomsBefore.O} = ${res.atomsAfter.O}</td>
+        </tr>
+      `;
+
+      // Оновлення верхнього індикатора на Canvas
+      document.getElementById('canvasAtomBadge').textContent = state.viewMode === 'detailed'
+        ? '✓ Збереження атомів: C = 1, H = 4, O = 4'
+        : `✓ Баланс суміші: C = ${res.atomsBefore.C}, H = ${res.atomsBefore.H}, O = ${res.atomsBefore.O}`;
+
+      if (state.viewMode === 'mixture') {
+        updateAnimationUI();
+      }
+    }
+
+    document.getElementById('ch4Slider').addEventListener('input', (e) => {
+      state.nCH4 = parseInt(e.target.value, 10);
+      updateStoichiometryUI();
+    });
+    document.getElementById('o2Slider').addEventListener('input', (e) => {
+      state.nO2 = parseInt(e.target.value, 10);
+      updateStoichiometryUI();
+    });
+
+    document.getElementById('ch4Dec').addEventListener('click', () => {
+      if (state.nCH4 > 1) { state.nCH4--; updateStoichiometryUI(); }
+    });
+    document.getElementById('ch4Inc').addEventListener('click', () => {
+      if (state.nCH4 < 5) { state.nCH4++; updateStoichiometryUI(); }
+    });
+    document.getElementById('o2Dec').addEventListener('click', () => {
+      if (state.nO2 > 1) { state.nO2--; updateStoichiometryUI(); }
+    });
+    document.getElementById('o2Inc').addEventListener('click', () => {
+      if (state.nO2 < 12) { state.nO2++; updateStoichiometryUI(); }
+    });
+
+    /* ==========================================================================
+       5. ВКЛАДКИ ТЕОРІЇ, ТРЕНАЖЕР КОЕФІЦІЄНТІВ ТА МІНІ-ТЕСТ
+       ========================================================================== */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Перевірка тренажера коефіцієнтів
+    document.getElementById('checkCoeffBtn').addEventListener('click', () => {
+      const c1 = parseInt(document.getElementById('c1').value, 10) || 0;
+      const c2 = parseInt(document.getElementById('c2').value, 10) || 0;
+      const c3 = parseInt(document.getElementById('c3').value, 10) || 0;
+      const c4 = parseInt(document.getElementById('c4').value, 10) || 0;
+      const fb = document.getElementById('coeffFeedback');
+
+      const cLeft = c1, cRight = c3;
+      const hLeft = 4 * c1, hRight = 2 * c4;
+      const oLeft = 2 * c2, oRight = 2 * c3 + c4;
+
+      if (c1 === 1 && c2 === 2 && c3 === 1 && c4 === 2) {
+        fb.className = 'feedback-banner ok';
+        fb.innerHTML = '<strong>Бездоганно!</strong> Коефіцієнти 1, 2, 1, 2 є найменшими цілими числами: C (1 = 1), H (4 = 4), O (4 = 4).';
+      } else if (c1 > 0 && cLeft === cRight && hLeft === hRight && oLeft === oRight) {
+        fb.className = 'feedback-banner ok';
+        fb.innerHTML = `<strong>Атоми урівняно</strong> (C: ${cLeft}=${cRight}, H: ${hLeft}=${hRight}, O: ${oLeft}=${oRight}), проте в хімії заведено скорочувати коефіцієнти до найменших цілих (1, 2, 1, 2).`;
+      } else {
+        fb.className = 'feedback-banner err';
+        fb.innerHTML = `<strong>Поки не зійшлося:</strong> ліворуч C=${cLeft}, H=${hLeft}, O=${oLeft}; праворуч C=${cRight}, H=${hRight}, O=${oRight}. Перевірте кількість атомів Оксигену та Гідрогену.`;
+      }
+    });
+
+    // Міні-тест (4 запитання)
+    const QUIZ_DATA = [
+      {
+        q: '1. Яку просторову будову має молекула продукту повного окиснення Карбону — вуглекислого газу (CO₂)?',
+        options: [
+          'Лінійну будову (O=C=O) з валентним кутом 180°',
+          'Тетраедричну будову з кутом 109.5°',
+          'Кутову будову з валентним кутом 104.5°',
+          'Тригональну пірамідальну будову'
+        ],
+        correct: 0,
+        explain: 'Молекула CO₂ є лінійною (валентний кут 180°), оскільки атом Карбону перебуває в стані sp-гібридизації й утворює два подвійні зв’язки з атомами Оксигену.'
+      },
+      {
+        q: '2. Скільки молекул кисню (O₂) потрібно для повного згоряння 3 молекул метану (CH₄)?',
+        options: [
+          '3 молекули O₂',
+          '4 молекули O₂',
+          '6 молекул O₂',
+          '8 молекул O₂'
+        ],
+        correct: 2,
+        explain: 'За рівнянням CH₄ + 2O₂ → CO₂ + 2H₂O на кожну молекулу метану потрібно 2 молекули кисню: 3 × 2 = 6 молекул O₂.'
+      },
+      {
+        q: '3. Як змінюється ступінь окиснення Карбону та яку роль виконує метан у реакції горіння?',
+        options: [
+          'Зростає від −4 до +4; метан є відновником',
+          'Зменшується від +4 до −4; метан є окисником',
+          'Не змінюється і дорівнює 0',
+          'Зростає від 0 до +2; метан є каталізатором'
+        ],
+        correct: 0,
+        explain: 'У метані CH₄ ступінь окиснення Карбону становить −4, а в CO₂ — +4. Віддаючи 8 електронів, метан окиснюється і виступає відновником.'
+      },
+      {
+        q: '4. Чому реакція горіння метану є екзотермічною (ΔH = −890 кДж/моль)?',
+        options: [
+          'Тому що розрив зв’язків C–H відбувається без витрат енергії',
+          'Тому що під час утворення міцних зв’язків у CO₂ та H₂O виділяється більше енергії, ніж витрачається на розрив зв’язків у CH₄ та O₂',
+          'Тому що в системі зменшується загальна кількість атомів Оксигену',
+          'Тому що кисень є інертним газом'
+        ],
+        correct: 1,
+        explain: 'Енергія, що виділяється при утворенні нових зв’язків (2 C=O та 4 O–H), перевищує енергію активації, витрачену на розрив старих зв’язків (4 C–H та 2 O=O).'
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quizListContainer');
+      container.innerHTML = QUIZ_DATA.map((item, qIdx) => `
+        <div class="quiz-item" id="quizItem${qIdx}">
+          <div class="quiz-q">${item.q}</div>
+          <div class="quiz-options">
+            ${item.options.map((opt, oIdx) => `
+              <label class="quiz-opt">
+                <input type="radio" name="q_${qIdx}" value="${oIdx}">
+                <span>${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div class="feedback-banner" id="qFb${qIdx}"></div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('submitQuizBtn').addEventListener('click', () => {
+      let score = 0;
+      QUIZ_DATA.forEach((item, qIdx) => {
+        const checked = document.querySelector(`input[name="q_${qIdx}"]:checked`);
+        const fb = document.getElementById(`qFb${qIdx}`);
+        if (!checked) {
+          fb.className = 'feedback-banner err';
+          fb.innerHTML = 'Оберіть варіант відповіді.';
+          return;
+        }
+        const val = parseInt(checked.value, 10);
+        if (val === item.correct) {
+          score++;
+          fb.className = 'feedback-banner ok';
+          fb.innerHTML = `<strong>Правильно!</strong> ${item.explain}`;
+        } else {
+          fb.className = 'feedback-banner err';
+          fb.innerHTML = `<strong>Помилка.</strong> ${item.explain}`;
+        }
+      });
+      document.getElementById('quizScoreBadge').textContent = `Результат: ${score} з ${QUIZ_DATA.length}`;
+    });
+
+    /* ==========================================================================
+       6. ЗАПУСК ЛАБОРАТОРІЇ
+       ========================================================================== */
+    window.addEventListener('load', () => {
+      renderQuiz();
+      resizeCanvas();
+      updateAnimationUI();
+      updateStoichiometryUI();
+    });
+  </script>
+</body>
+</html>
